@@ -46,8 +46,8 @@ function AppRoutes() {
         )}
 
         <Routes>
-          <Route path="/sign-in/*" element={<div className="flex min-h-screen items-center justify-center"><SignIn routing="path" path="/sign-in" /></div>} />
-          <Route path="/sign-up/*" element={<div className="flex min-h-screen items-center justify-center"><SignUp routing="path" path="/sign-up" /></div>} />
+          <Route path="/sign-in/*" element={<div className="flex min-h-screen items-center justify-center"><SignIn routing="path" path="/sign-in" afterSignInUrl="/search" /></div>} />
+          <Route path="/sign-up/*" element={<div className="flex min-h-screen items-center justify-center"><SignUp routing="path" path="/sign-up" afterSignUpUrl="/search" /></div>} />
 
           <Route path="/search"      element={<ProtectedRoute><SearchPage /></ProtectedRoute>} />
           <Route path="/profile"     element={<ProtectedRoute><ProfilePage currentUserId={user?.id} /></ProtectedRoute>} />

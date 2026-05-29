@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadUp — Dashboard</title>
+  <style>
+    :root {
+      --bg:#0f0f1c; --panel:#161628; --card:#1e1e36; --card2:#23233d;
+      --border:#2a2a48; --purple:#7c6ff7; --purple-l:#9b8ffa;
+      --green:#4ade80; --teal:#2dd4bf; --yellow:#fbbf24;
+      --white:#ffffff; --grey:#7878a0; --text:#d0d0e8;
+      --online:#22c55e; --offline:#6b7280;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;display:flex;flex-direction:column;min-height:100vh}
+
+    /* ── TOPBAR ── */
+    .topbar{height:48px;background:var(--panel);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 1.2rem;flex-shrink:0;z-index:10}
+    .topbar-logo{display:flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:800;color:var(--white);text-decoration:none}
+    .topbar-nav{display:flex;gap:.2rem}
+    .topbar-nav a{padding:.35rem .9rem;border-radius:8px;color:var(--grey);text-decoration:none;font-size:.8rem;font-weight:600;transition:all .15s;cursor:pointer}
+    .topbar-nav a.active,.topbar-nav a:hover{background:rgba(124,111,247,.15);color:var(--purple-l)}
+    .topbar-right{display:flex;align-items:center;gap:.8rem}
+    .notif-bell{position:relative;cursor:pointer;font-size:1.1rem;color:var(--grey)}
+    .notif-bell .badge{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--purple);border-radius:50%;font-size:.6rem;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+    .avatar-sm{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff;flex-shrink:0;cursor:pointer}
+
+    /* ── LAYOUT ── */
+    .layout{display:grid;grid-template-columns:220px 1fr 260px;grid-template-rows:1fr 210px;flex:1;overflow:hidden}
+    .panel{background:var(--panel);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+    .panel:last-of-type{border-right:none}
+    .panel-header{padding:.75rem 1rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+    .panel-title{font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);display:flex;align-items:center;gap:.4rem}
+    .panel-body{flex:1;overflow-y:auto;padding:.75rem;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+
+    /* ── SEARCH ── */
+    .search-wrap{position:relative;margin-bottom:.75rem}
+    .search-wrap input{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:.5rem .75rem .5rem 2rem;color:var(--white);font-size:.82rem;outline:none;transition:border-color .2s;font-family:inherit}
+    .search-wrap input:focus{border-color:var(--purple)}
+    .search-wrap input::placeholder{color:var(--grey)}
+    .search-wrap .si{position:absolute;left:.65rem;top:50%;transform:translateY(-50%);color:var(--grey);font-size:.85rem}
+
+    /* ── TAGS ── */
+    .tags{display:flex;flex-wrap:wrap;gap:.35rem;margin-bottom:.75rem}
+    .tag{padding:.25rem .65rem;border-radius:999px;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s;border:1px solid transparent;user-select:none}
+    .tag.fps   {background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.3)}
+    .tag.moba  {background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.3)}
+    .tag.comp  {background:rgba(124,111,247,.15);color:var(--purple-l);border-color:rgba(124,111,247,.3)}
+    .tag.valo  {background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.3)}
+    .tag.cs2   {background:rgba(239,68,68,.15);color:#f87171;border-color:rgba(239,68,68,.3)}
+    .tag.lol   {background:rgba(59,130,246,.15);color:#60a5fa;border-color:rgba(59,130,246,.3)}
+    .tag.dia   {background:rgba(124,111,247,.15);color:var(--purple-l);border-color:rgba(124,111,247,.3)}
+    .tag.plat  {background:rgba(45,212,191,.15);color:var(--teal);border-color:rgba(45,212,191,.3)}
+    .tag.master{background:rgba(251,191,36,.15);color:var(--yellow);border-color:rgba(251,191,36,.3)}
+    .tag.immo  {background:rgba(236,72,153,.15);color:#f472b6;border-color:rgba(236,72,153,.3)}
+    .tag.asc   {background:rgba(52,211,153,.15);color:#34d399;border-color:rgba(52,211,153,.3)}
+    .tag.active{opacity:1}.tag:not(.active){opacity:.45}.tag:hover{opacity:1}
+
+    /* ── PLAYER CARDS ── */
+    .player-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.7rem;margin-bottom:.5rem;display:flex;align-items:center;gap:.65rem;cursor:pointer;transition:all .15s;position:relative}
+    .player-card:hover,.player-card.selected{border-color:var(--purple);background:var(--card2)}
+    .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;color:#fff;flex-shrink:0;position:relative}
+    .avatar.lg{width:54px;height:54px;font-size:1.1rem}
+    .status-dot{position:absolute;bottom:0;right:0;width:9px;height:9px;border-radius:50%;border:2px solid var(--card)}
+    .avatar.lg .status-dot{width:12px;height:12px;border-color:var(--panel)}
+    .status-dot.on{background:var(--online)}.status-dot.off{background:var(--offline)}
+    .player-info{flex:1;min-width:0}
+    .player-name{font-weight:700;color:var(--white);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .player-meta{font-size:.72rem;color:var(--grey);margin-top:.15rem}
+    .player-tags{display:flex;gap:.25rem;margin-top:.3rem;flex-wrap:wrap}
+    .player-tags .tag{font-size:.65rem;padding:.15rem .5rem}
+    .match-pct{font-size:.7rem;font-weight:700;color:var(--teal);flex-shrink:0}
+    .add-btn{background:rgba(124,111,247,.15);border:1px solid rgba(124,111,247,.35);color:var(--purple-l);border-radius:8px;padding:.35rem .6rem;font-size:.75rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0;font-family:inherit}
+    .add-btn:hover{background:var(--purple);color:#fff}
+    .add-btn.added{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.35);color:var(--green)}
+    .empty{text-align:center;color:var(--grey);font-size:.82rem;padding:2rem .5rem}
+
+    /* ── CENTER PANEL ── */
+    .center-panel{background:var(--panel);display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
+    .profile-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;flex-shrink:0}
+    .profile-name{font-size:1.3rem;font-weight:800;color:var(--white)}
+    .profile-loc{font-size:.78rem;color:var(--grey);margin-top:.1rem}
+    .reliability-badge{margin-left:auto;text-align:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:.6rem 1rem;min-width:90px}
+    .rel-num{font-size:1.8rem;font-weight:900;color:var(--teal);line-height:1}
+    .rel-lbl{font-size:.68rem;color:var(--grey);margin-top:.15rem}
+    .rel-txt{font-size:.75rem;font-weight:700;color:var(--teal)}
+    .profile-stats{flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+    .stat-row{display:flex;align-items:center;justify-content:space-between;padding:.8rem 1.5rem;border-bottom:1px solid var(--border)}
+    .stat-row:last-child{border-bottom:none}
+    .stat-key{color:var(--grey);font-size:.82rem}
+    .stat-val{font-weight:700;color:var(--white);font-size:.85rem}
+    .bar-wrap{display:flex;flex-direction:column;align-items:flex-end}
+    .bar-track{width:80px;height:6px;background:var(--card2);border-radius:3px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--purple),var(--teal))}
+    .bar-labels{display:flex;justify-content:space-between;width:80px;font-size:.6rem;color:var(--grey);margin-top:.2rem}
+    .invite-wrap{padding:1rem 1.5rem;border-top:1px solid var(--border);flex-shrink:0;display:flex;gap:.6rem}
+    .invite-btn{flex:1;background:rgba(124,111,247,.15);border:1px solid rgba(124,111,247,.4);color:var(--purple-l);border-radius:10px;padding:.65rem;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+    .invite-btn:hover{background:var(--purple);color:#fff;border-color:var(--purple)}
+    .invite-btn.sent{background:rgba(74,222,128,.15);border-color:rgba(74,222,128,.4);color:var(--green)}
+    .rate-btn{background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.3);color:var(--yellow);border-radius:10px;padding:.65rem .9rem;font-size:.88rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:inherit}
+    .rate-btn:hover{background:rgba(251,191,36,.25)}
+
+    /* ── RIGHT PANEL ── */
+    .squad-tabs{display:flex;border-bottom:1px solid var(--border);flex-shrink:0}
+    .squad-tab{flex:1;padding:.6rem;text-align:center;font-size:.78rem;font-weight:600;color:var(--grey);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s}
+    .squad-tab.active{color:var(--purple-l);border-bottom-color:var(--purple)}
+    .squad-label{font-size:.7rem;font-weight:700;letter-spacing:.05em;color:var(--grey);margin:.75rem .75rem .4rem;text-transform:uppercase}
+    .squad-member{display:flex;align-items:center;gap:.65rem;padding:.55rem .75rem;border-radius:10px;margin-bottom:.25rem;transition:background .15s;cursor:pointer}
+    .squad-member:hover{background:var(--card2)}
+    .member-info{flex:1;min-width:0}
+    .member-name{font-weight:700;font-size:.82rem;color:var(--white);display:flex;align-items:center;gap:.4rem}
+    .online-lbl{font-size:.65rem;color:var(--online);font-weight:600}
+    .member-role{font-size:.72rem;color:var(--grey);margin-top:.1rem}
+    .squad-slot{display:flex;align-items:center;gap:.65rem;padding:.55rem .75rem;border-radius:10px;border:1px dashed var(--border);margin:0 .25rem .25rem;cursor:pointer;transition:all .15s}
+    .squad-slot:hover{border-color:var(--purple);background:rgba(124,111,247,.05)}
+    .slot-icon{width:36px;height:36px;border-radius:50%;background:var(--card2);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;color:var(--grey);font-size:1rem;flex-shrink:0}
+    .slot-text{font-size:.78rem;color:var(--grey)}
+    .slot-sub{font-size:.68rem;color:rgba(120,120,160,.6);margin-top:.1rem}
+    .find-btn{background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.3);color:var(--teal);border-radius:8px;padding:.3rem .65rem;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s;margin-left:auto;flex-shrink:0;font-family:inherit}
+    .find-btn:hover{background:rgba(45,212,191,.25)}
+    .session-note{margin:.5rem .75rem;padding:.55rem .75rem;background:rgba(124,111,247,.07);border:1px solid rgba(124,111,247,.2);border-radius:10px;font-size:.75rem;color:var(--grey);display:flex;align-items:center;gap:.4rem}
+    .new-squad-btn{margin:.75rem;background:rgba(124,111,247,.12);border:1px solid rgba(124,111,247,.3);color:var(--purple-l);border-radius:10px;padding:.6rem;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;width:calc(100% - 1.5rem)}
+    .new-squad-btn:hover{background:var(--purple);color:#fff}
+
+    /* ── NOTIF PANEL ── */
+    .notif-panel{grid-column:1;background:var(--panel);border-top:1px solid var(--border);border-right:1px solid var(--border);overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+    .notif-item{padding:.6rem .75rem .6rem 1.2rem;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;position:relative}
+    .notif-item:hover{background:var(--card)}
+    .notif-item::before{content:'';position:absolute;left:.55rem;top:.9rem;width:5px;height:5px;border-radius:50%}
+    .notif-item.unread::before{background:var(--purple)}
+    .notif-item.new::before{background:var(--green)}
+    .notif-item.read::before{background:transparent}
+    .notif-text{font-size:.78rem;color:var(--text);font-weight:600;line-height:1.3}
+    .notif-item.read .notif-text{font-weight:400;color:var(--grey)}
+    .notif-time{font-size:.68rem;color:var(--grey);margin-top:.2rem}
+
+    /* ── MODAL ── */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:2rem;max-width:400px;width:90%;position:relative;animation:mIn .2s ease}
+    @keyframes mIn{from{opacity:0;transform:scale(.95) translateY(16px)}to{opacity:1;transform:none}}
+    .modal-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(--grey);font-size:1.4rem;cursor:pointer;line-height:1}
+    .modal-close:hover{color:var(--white)}
+    .modal h3{font-size:1.3rem;font-weight:800;color:var(--white);margin-bottom:.4rem}
+    .modal p{color:var(--grey);font-size:.85rem;margin-bottom:1.4rem}
+    .fg{margin-bottom:.9rem}
+    .fg label{display:block;font-size:.8rem;font-weight:600;color:var(--text);margin-bottom:.3rem}
+    .fg input,.fg select{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:.6rem .9rem;color:var(--white);font-size:.88rem;outline:none;transition:border-color .2s;font-family:inherit}
+    .fg input:focus,.fg select:focus{border-color:var(--purple)}
+    .fg select option{background:var(--card)}
+    .modal-submit{width:100%;background:var(--purple);color:#fff;border:none;border-radius:10px;padding:.75rem;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;transition:background .2s}
+    .modal-submit:hover{background:var(--purple-l)}
+    .stars{display:flex;gap:.5rem;justify-content:center;margin:1rem 0;font-size:1.8rem;cursor:pointer}
+    .star{opacity:.3;transition:opacity .15s}.star.lit{opacity:1}
+
+    /* ── COLORS ── */
+    .c0{background:#7c6ff7}.c1{background:#2dd4bf}.c2{background:#f59e0b}
+    .c3{background:#8b5cf6}.c4{background:#ec4899}.c5{background:#34d399}.c6{background:#f87171}
+
+    /* ── TOAST ── */
+    .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--card2);border:1px solid var(--purple);border-radius:12px;padding:.8rem 1.2rem;font-size:.85rem;color:var(--white);font-weight:600;z-index:999;opacity:0;transform:translateY(12px);transition:all .25s;pointer-events:none;max-width:280px}
+    .toast.show{opacity:1;transform:none}
+
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <a href="index.html" class="topbar-logo">🎮 SquadUp</a>
+  <nav class="topbar-nav">
+    <a class="active">🏠 Dashboard</a>
+    <a onclick="applyFilter('game','')">🔍 Explorer</a>
+    <a onclick="showToast('🏆 Tournois bientôt disponibles !')">🏆 Tournois</a>
+    <a href="settings.html">⚙️ Paramètres</a>
+  </nav>
+  <div class="topbar-right">
+    <div class="notif-bell" onclick="markAllRead()" title="Marquer tout lu">
+      🔔 <span class="badge" id="notif-badge" style="display:none">0</span>
+    </div>
+    <div class="avatar-sm c0" id="top-avatar" onclick="openProfile()">?</div>
+    <button onclick="logout()" style="background:none;border:none;color:var(--grey);cursor:pointer;font-size:.8rem;font-weight:600">Déco</button>
+  </div>
+</div>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- LEFT: SEARCH -->
+  <div class="panel">
+    <div class="panel-header">
+      <span class="panel-title">🔍 Trouver un coéquipier</span>
+    </div>
+    <div class="panel-body">
+      <div class="search-wrap">
+        <span class="si">🔍</span>
+        <input type="text" id="search-q" placeholder="Jeu, rang, pseudo..." oninput="loadPlayers()" />
+      </div>
+      <div class="tags">
+        <span class="tag fps  active" data-game="Valorant"          onclick="toggleGame(this)">Valorant</span>
+        <span class="tag cs2  active" data-game="CS2"               onclick="toggleGame(this)">CS2</span>
+        <span class="tag lol  active" data-game="League of Legends" onclick="toggleGame(this)">LoL</span>
+      </div>
+      <div id="player-list"><div class="empty">Chargement…</div></div>
+    </div>
+  </div>
+
+  <!-- CENTER: PROFILE -->
+  <div class="center-panel">
+    <div class="panel-header">
+      <span class="panel-title">👤 Profil joueur</span>
+      <span id="prof-matchscore" style="font-size:.75rem;color:var(--teal);font-weight:700"></span>
+    </div>
+    <div class="profile-header">
+      <div class="avatar lg c0" id="prof-av">?<span class="status-dot on"></span></div>
+      <div>
+        <div class="profile-name" id="prof-name">–</div>
+        <div class="profile-loc"  id="prof-loc">–</div>
+      </div>
+      <div class="reliability-badge">
+        <div class="rel-num" id="prof-rel">–</div>
+        <div class="rel-lbl">Fiabilité</div>
+        <div class="rel-txt" id="prof-rel-lbl">–</div>
+      </div>
+    </div>
+    <div class="profile-stats">
+      <div class="stat-row"><span class="stat-key">Jeu principal</span><span class="stat-val" id="prof-game">–</span></div>
+      <div class="stat-row"><span class="stat-key">Rang</span><span class="stat-val" id="prof-rank">–</span></div>
+      <div class="stat-row">
+        <span class="stat-key">Style de jeu</span>
+        <div class="bar-wrap">
+          <div class="bar-track"><div class="bar-fill" id="prof-style-bar" style="width:50%"></div></div>
+          <div class="bar-labels"><span>Stratège</span><span>Agressif</span></div>
+        </div>
+      </div>
+      <div class="stat-row"><span class="stat-key">Disponibilités</span><span class="stat-val" id="prof-dispo">–</span></div>
+      <div class="stat-row"><span class="stat-key">Squads joués</span><span class="stat-val" id="prof-squads">–</span></div>
+      <div class="stat-row"><span class="stat-key">Ville</span><span class="stat-val" id="prof-city">–</span></div>
+      <div class="stat-row"><span class="stat-key">Bio</span><span class="stat-val" id="prof-bio" style="font-size:.8rem;font-weight:400;color:var(--grey);max-width:200px;text-align:right">–</span></div>
+    </div>
+    <div class="invite-wrap">
+      <button class="invite-btn" id="invite-btn" onclick="inviteSelected()">Inviter dans mon squad ↗</button>
+      <button class="rate-btn"   id="rate-btn"   onclick="openRating()">★ Évaluer</button>
+    </div>
+  </div>
+
+  <!-- RIGHT: SQUAD -->
+  <div class="panel" style="border-right:none">
+    <div class="panel-header">
+      <span class="panel-title">👥 Mon Squad</span>
+    </div>
+    <div class="squad-tabs">
+      <div class="squad-tab active" onclick="switchTab(this,'actif')">Actif</div>
+      <div class="squad-tab"       onclick="switchTab(this,'invit')">Invitations</div>
+      <div class="squad-tab"       onclick="switchTab(this,'histo')">Historique</div>
+    </div>
+    <div class="panel-body" id="squad-body"><div class="empty">Chargement…</div></div>
+  </div>
+
+  <!-- BOTTOM: NOTIFS -->
+  <div class="notif-panel">
+    <div class="panel-header" style="padding:.55rem .75rem">
+      <span class="panel-title">🔔 Notifications</span>
+      <span onclick="markAllRead()" style="font-size:.7rem;color:var(--purple-l);cursor:pointer;font-weight:600">Tout lire</span>
+    </div>
+    <div id="notif-list"></div>
+  </div>
+
+</div>
+
+<!-- MODAL INVITE / CREATE SQUAD -->
+<div class="modal-overlay" id="modal-squad" onclick="closeModal('modal-squad')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-squad')">×</button>
+    <h3>Créer un squad</h3>
+    <p>Invitez <span id="modal-target-name"></span> après création.</p>
+    <div class="fg"><label>Nom du squad</label><input id="sq-name" placeholder="Ex: Les Immortels" /></div>
+    <div class="fg"><label>Jeu</label>
+      <select id="sq-game">
+        <option>Valorant</option><option>CS2</option><option>League of Legends</option><option>Apex Legends</option>
+      </select>
+    </div>
+    <div class="fg"><label>Session prévue</label><input id="sq-session" placeholder="Ex: Ce soir 21h" /></div>
+    <button class="modal-submit" onclick="createSquadAndInvite()">Créer et inviter →</button>
+  </div>
+</div>
+
+<!-- MODAL RATING -->
+<div class="modal-overlay" id="modal-rating" onclick="closeModal('modal-rating')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-rating')">×</button>
+    <h3>Évaluer <span id="rating-name"></span></h3>
+    <p>Après votre session ensemble, comment s'est passée la collaboration ?</p>
+    <div class="stars" id="stars">
+      <span class="star" data-v="1" onclick="setStar(1)">★</span>
+      <span class="star" data-v="2" onclick="setStar(2)">★</span>
+      <span class="star" data-v="3" onclick="setStar(3)">★</span>
+      <span class="star" data-v="4" onclick="setStar(4)">★</span>
+      <span class="star" data-v="5" onclick="setStar(5)">★</span>
+    </div>
+    <button class="modal-submit" onclick="submitRating()">Envoyer l'évaluation</button>
+  </div>
+</div>
+
+<!-- MODAL PROFILE EDIT -->
+<div class="modal-overlay" id="modal-profile" onclick="closeModal('modal-profile')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal('modal-profile')">×</button>
+    <h3>Mon profil</h3>
+    <p id="modal-profile-name" style="color:var(--purple-l);font-weight:700"></p>
+    <div class="fg"><label>Jeu principal</label>
+      <select id="my-game">
+        <option>Valorant</option><option>CS2</option><option>League of Legends</option><option>Apex Legends</option>
+      </select>
+    </div>
+    <div class="fg"><label>Rang</label>
+      <select id="my-rank">
+        <option>Iron</option><option>Bronze 1</option><option>Silver 1</option><option>Gold 1</option><option>Gold Nova 3</option>
+        <option>Platinum 1</option><option>Platinum 2</option><option>Platinum 3</option>
+        <option>Diamond 1</option><option>Diamond 2</option><option>Diamond 3</option>
+        <option>Ascendant 1</option><option>Ascendant 2</option>
+        <option>Immortal 1</option><option>Immortal 2</option><option>Immortal 3</option>
+        <option>Master</option><option>Grandmaster</option><option>Radiant</option>
+      </select>
+    </div>
+    <div class="fg"><label>Disponibilités</label>
+      <select id="my-dispo">
+        <option>Soir</option><option>Soir · week-end</option><option>Week-end</option>
+        <option>Tous les soirs</option><option>Soir 21h+</option><option>Nuit</option>
+      </select>
+    </div>
+    <div class="fg"><label>Ville</label><input id="my-city" placeholder="Paris…" /></div>
+    <div class="fg"><label>Bio</label><input id="my-bio" placeholder="Quelques mots sur toi…" /></div>
+    <button class="modal-submit" onclick="saveProfile()">Sauvegarder</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let token  = localStorage.getItem('squadup_token');
+let myUser = JSON.parse(localStorage.getItem('squadup_user') || 'null');
+
+// Redirect to login if not authed
+if (!token) { location.href = 'login.html'; }
+
+function headers() { return { 'Content-Type':'application/json', 'Authorization':'Bearer '+token }; }
+
+// ── TOAST ──────────────────────────────────────────────────
+let _tt;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(_tt); _tt = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── MODAL ──────────────────────────────────────────────────
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+
+// ── LOGOUT ─────────────────────────────────────────────────
+function logout() {
+  localStorage.removeItem('squadup_token');
+  localStorage.removeItem('squadup_user');
+  location.href = 'login.html';
+}
+
+// ── AVATAR COLOR ───────────────────────────────────────────
+function colorClass(id) { return 'c' + (id % 7); }
+
+function initials(name) {
+  const parts = name.split(/[\s_]/);
+  return parts.length > 1 ? parts[0][0]+parts[1][0] : name.slice(0,2);
+}
+
+// ── RELIABILITY LABEL ──────────────────────────────────────
+function relLabel(n) {
+  if (n >= 95) return 'Légendaire';
+  if (n >= 88) return 'Excellent';
+  if (n >= 78) return 'Très fiable';
+  if (n >= 65) return 'Fiable';
+  return 'En progression';
+}
+
+// ── TIME AGO ───────────────────────────────────────────────
+function timeAgo(iso) {
+  const diff = (Date.now() - new Date(iso)) / 1000;
+  if (diff < 60)   return 'à l\'instant';
+  if (diff < 3600) return `il y a ${Math.floor(diff/60)} min`;
+  if (diff < 86400)return `il y a ${Math.floor(diff/3600)}h`;
+  return `il y a ${Math.floor(diff/86400)} jour${diff>172800?'s':''}`;
+}
+
+// ── GAME TAG CLASS ─────────────────────────────────────────
+function gameTag(g) {
+  if (g === 'Valorant') return 'valo';
+  if (g === 'CS2') return 'cs2';
+  if (g === 'League of Legends') return 'lol';
+  return 'comp';
+}
+
+function rankTag(r) {
+  if (r.includes('Diamond'))   return 'dia';
+  if (r.includes('Platinum'))  return 'plat';
+  if (r.includes('Master') || r.includes('Grandmaster')) return 'master';
+  if (r.includes('Immortal'))  return 'immo';
+  if (r.includes('Ascendant')) return 'asc';
+  return 'comp';
+}
+
+// ── STATE ──────────────────────────────────────────────────
+let selectedPlayer = null;
+let mySquadId      = null;
+let invitedIds     = new Set();
+let activeGames    = new Set(['Valorant','CS2','League of Legends']);
+let ratingValue    = 0;
+
+// ── LOAD ME ────────────────────────────────────────────────
+async function loadMe() {
+  try {
+    const res  = await fetch(`${API}/api/me`, { headers: headers() });
+    if (!res.ok) return logout();
+    myUser = await res.json();
+    localStorage.setItem('squadup_user', JSON.stringify(myUser));
+    document.getElementById('top-avatar').className   = `avatar-sm ${colorClass(myUser.id)}`;
+    document.getElementById('top-avatar').textContent = initials(myUser.username);
+  } catch { showToast('⚠️ Serveur injoignable'); }
+}
+
+// ── LOAD PLAYERS ───────────────────────────────────────────
+async function loadPlayers() {
+  const q    = document.getElementById('search-q').value.trim();
+  const list = document.getElementById('player-list');
+
+  const params = new URLSearchParams();
+  if (q) params.set('q', q);
+
+  try {
+    const res     = await fetch(`${API}/api/match?${params}`, { headers: headers() });
+    const players = await res.json();
+
+    const filtered = players.filter(p => activeGames.has(p.game) || activeGames.size === 0);
+    list.innerHTML = '';
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty">Aucun joueur trouvé.<br>Essaie d\'autres filtres.</div>';
+      return;
+    }
+
+    filtered.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'player-card' + (selectedPlayer?.id === p.id ? ' selected' : '');
+      card.onclick = () => showProfile(p);
+      card.innerHTML = `
+        <div class="avatar ${colorClass(p.id)}">
+          ${initials(p.username)}
+          <span class="status-dot ${Math.random()>.4?'on':'off'}"></span>
+        </div>
+        <div class="player-info">
+          <div class="player-name">${p.username}</div>
+          <div class="player-meta">${p.availability || 'Dispo variable'}</div>
+          <div class="player-tags">
+            <span class="tag ${gameTag(p.game)} active">${p.game}</span>
+            <span class="tag ${rankTag(p.rank)} active">${p.rank}</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem">
+          <span class="match-pct">${p.matchScore}%</span>
+          <button class="add-btn ${invitedIds.has(p.id)?'added':''}" onclick="event.stopPropagation();quickInvite(${p.id},'${p.username}')">
+            ${invitedIds.has(p.id) ? '✓' : '+ Squad'}
+          </button>
+        </div>`;
+      list.appendChild(card);
+    });
+
+    // Auto-select first
+    if (!selectedPlayer && filtered.length) showProfile(filtered[0]);
+  } catch { list.innerHTML = '<div class="empty">⚠️ Serveur injoignable.<br>Lance start.bat</div>'; }
+}
+
+// ── SHOW PROFILE ───────────────────────────────────────────
+function showProfile(p) {
+  selectedPlayer = p;
+  document.getElementById('prof-av').className   = `avatar lg ${colorClass(p.id)}`;
+  document.getElementById('prof-av').innerHTML   = initials(p.username) + '<span class="status-dot on"></span>';
+  document.getElementById('prof-name').textContent  = p.username;
+  document.getElementById('prof-loc').textContent   = (p.city || 'Localisation inconnue') + ' · membre depuis ' + (p.created_at||'').slice(0,4);
+  document.getElementById('prof-rel').textContent   = p.reliability || 70;
+  document.getElementById('prof-rel-lbl').textContent = relLabel(p.reliability || 70);
+  document.getElementById('prof-game').textContent   = p.game || '–';
+  document.getElementById('prof-rank').textContent   = p.rank || '–';
+  document.getElementById('prof-style-bar').style.width = (p.style || 50) + '%';
+  document.getElementById('prof-dispo').textContent  = p.availability || '–';
+  document.getElementById('prof-squads').textContent = p.squads_played || 0;
+  document.getElementById('prof-city').textContent   = p.city || '–';
+  document.getElementById('prof-bio').textContent    = p.bio || '–';
+  document.getElementById('prof-matchscore').textContent = p.matchScore ? `✦ ${p.matchScore}% de compatibilité` : '';
+
+  const btn = document.getElementById('invite-btn');
+  if (invitedIds.has(p.id)) {
+    btn.textContent = '✓ Invitation envoyée'; btn.className = 'invite-btn sent';
+  } else {
+    btn.textContent = 'Inviter dans mon squad ↗'; btn.className = 'invite-btn';
+  }
+  renderPlayerList();
+}
+
+function renderPlayerList() {
+  document.querySelectorAll('.player-card').forEach(c => c.classList.remove('selected'));
+  if (!selectedPlayer) return;
+  document.querySelectorAll('.player-card .player-name').forEach(n => {
+    if (n.textContent === selectedPlayer.username) n.closest('.player-card').classList.add('selected');
+  });
+}
+
+// ── INVITE ─────────────────────────────────────────────────
+async function inviteSelected() {
+  if (!selectedPlayer) return;
+  if (invitedIds.has(selectedPlayer.id)) return showToast('Invitation déjà envoyée.');
+  if (!mySquadId) {
+    // Propose de créer un squad
+    document.getElementById('modal-target-name').textContent = selectedPlayer.username;
+    document.getElementById('sq-game').value = selectedPlayer.game || 'Valorant';
+    openModal('modal-squad');
+    return;
+  }
+  await sendInvite(selectedPlayer.id);
+}
+
+async function quickInvite(userId, name) {
+  if (invitedIds.has(userId)) return showToast('Invitation déjà envoyée.');
+  await sendInvite(userId, name);
+}
+
+async function sendInvite(userId, name) {
+  try {
+    const res = await fetch(`${API}/api/invite`, {
+      method:'POST', headers: headers(),
+      body: JSON.stringify({ to_user_id: userId, squad_id: mySquadId })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast('⚠️ ' + data.error);
+    invitedIds.add(userId);
+    showToast(`🎮 Invitation envoyée à ${name || selectedPlayer?.username} !`);
+    if (selectedPlayer?.id === userId) {
+      document.getElementById('invite-btn').textContent = '✓ Invitation envoyée';
+      document.getElementById('invite-btn').className = 'invite-btn sent';
+    }
+    loadPlayers();
+  } catch { showToast('⚠️ Erreur serveur'); }
+}
+
+async function createSquadAndInvite() {
+  const name    = document.getElementById('sq-name').value.trim();
+  const game    = document.getElementById('sq-game').value;
+  const session = document.getElementById('sq-session').value.trim();
+  if (!name) return showToast('Donne un nom à ton squad.');
+  try {
+    const res   = await fetch(`${API}/api/squads`, {
+      method:'POST', headers: headers(),
+      body: JSON.stringify({ name, game, session })
+    });
+    const squad = await res.json();
+    if (!res.ok) return showToast('⚠️ ' + squad.error);
+    mySquadId = squad.id;
+    closeModal('modal-squad');
+    showToast(`✅ Squad "${name}" créé !`);
+    if (selectedPlayer) await sendInvite(selectedPlayer.id);
+    loadSquad();
+  } catch { showToast('⚠️ Erreur serveur'); }
+}
+
+// ── RATING ─────────────────────────────────────────────────
+function openRating() {
+  if (!selectedPlayer) return;
+  document.getElementById('rating-name').textContent = selectedPlayer.username;
+  ratingValue = 0;
+  setStar(0);
+  openModal('modal-rating');
+}
+
+function setStar(n) {
+  ratingValue = n;
+  document.querySelectorAll('.star').forEach(s => s.classList.toggle('lit', Number(s.dataset.v) <= n));
+}
+
+async function submitRating() {
+  if (!ratingValue) return showToast('Sélectionne une note.');
+  try {
+    const res = await fetch(`${API}/api/rate`, {
+      method:'POST', headers: headers(),
+      body: JSON.stringify({ to_user_id: selectedPlayer.id, score: ratingValue })
+    });
+    const data = await res.json();
+    if (!res.ok) return showToast('⚠️ ' + data.error);
+    closeModal('modal-rating');
+    showToast(`⭐ ${selectedPlayer.username} évalué ${ratingValue}★ !`);
+    loadPlayers();
+  } catch { showToast('⚠️ Erreur serveur'); }
+}
+
+// ── SQUAD ──────────────────────────────────────────────────
+async function loadSquad(tab = 'actif') {
+  const body = document.getElementById('squad-body');
+  try {
+    const res    = await fetch(`${API}/api/squads/mine`, { headers: headers() });
+    const squads = await res.json();
+
+    if (squads.length > 0) mySquadId = squads[0].id;
+
+    if (tab === 'actif') renderSquadActif(squads);
+    if (tab === 'invit') renderSquadInvit();
+    if (tab === 'histo') renderSquadHisto(squads);
+  } catch { body.innerHTML = '<div class="empty">⚠️ Serveur injoignable</div>'; }
+}
+
+function renderSquadActif(squads) {
+  const body = document.getElementById('squad-body');
+  body.innerHTML = '';
+  if (!squads.length) {
+    body.innerHTML = `<div class="empty">Tu n'as pas encore de squad.<br>Invite un joueur pour commencer !</div>
+      <button class="new-squad-btn" onclick="openModal('modal-squad')">+ Créer un squad</button>`;
+    return;
+  }
+  squads.forEach(sq => {
+    const lbl = document.createElement('div'); lbl.className = 'squad-label';
+    lbl.textContent = `Squad · ${sq.game}`;
+    body.appendChild(lbl);
+    if (sq.session) {
+      const note = document.createElement('div'); note.className = 'session-note';
+      note.textContent = `📅 ${sq.session}`; body.appendChild(note);
+    }
+    sq.members.forEach(m => {
+      const el = document.createElement('div'); el.className = 'squad-member';
+      el.innerHTML = `
+        <div class="avatar ${colorClass(m.id)}">${initials(m.username)}</div>
+        <div class="member-info">
+          <div class="member-name">${m.username} ${m.id===myUser?.id?'<span class="online-lbl">· moi</span>':''}</div>
+          <div class="member-role">${m.role} · ${m.rank}</div>
+        </div>`;
+      body.appendChild(el);
+    });
+    const slots = (sq.max_members||5) - sq.members.length;
+    for (let i = 0; i < slots; i++) {
+      const slot = document.createElement('div'); slot.className = 'squad-slot';
+      slot.innerHTML = `<div class="slot-icon">+</div><div><div class="slot-text">Slot disponible</div><div class="slot-sub">Recherche Diamond+</div></div>
+        <button class="find-btn" onclick="document.getElementById('search-q').focus()">Trouver</button>`;
+      body.appendChild(slot);
+    }
+  });
+  const nb = document.createElement('button'); nb.className = 'new-squad-btn';
+  nb.textContent = '+ Nouveau squad'; nb.onclick = () => openModal('modal-squad');
+  body.appendChild(nb);
+}
+
+async function renderSquadInvit() {
+  const body = document.getElementById('squad-body');
+  try {
+    const res     = await fetch(`${API}/api/invitations`, { headers: headers() });
+    const invites = await res.json();
+    body.innerHTML = '<div class="squad-label">Invitations reçues</div>';
+    if (!invites.length) { body.innerHTML += '<div class="empty">Aucune invitation en attente.</div>'; return; }
+    invites.forEach(inv => {
+      const el = document.createElement('div'); el.className = 'squad-member';
+      el.innerHTML = `
+        <div class="avatar ${colorClass(inv.from_user_id)}">${initials(inv.from_username||'?')}</div>
+        <div class="member-info">
+          <div class="member-name">${inv.from_username}</div>
+          <div class="member-role">${inv.squad_name ? 'Squad : '+inv.squad_name : 'Invitation directe'} · ${timeAgo(inv.created_at)}</div>
+        </div>
+        <div style="display:flex;gap:.3rem">
+          <button class="find-btn" onclick="respondInvite(${inv.id},'accepted')">✓</button>
+          <button class="find-btn" style="color:#f87171;border-color:rgba(248,113,113,.3)" onclick="respondInvite(${inv.id},'declined')">✗</button>
+        </div>`;
+      body.appendChild(el);
+    });
+  } catch { body.innerHTML = '<div class="empty">⚠️ Erreur</div>'; }
+}
+
+async function respondInvite(id, status) {
+  await fetch(`${API}/api/invitations/${id}`, { method:'PUT', headers: headers(), body: JSON.stringify({ status }) });
+  showToast(status === 'accepted' ? '✅ Invitation acceptée !' : 'Invitation refusée.');
+  loadSquad('invit');
+}
+
+function renderSquadHisto(squads) {
+  const body = document.getElementById('squad-body');
+  body.innerHTML = '<div class="squad-label">Squads récents</div>';
+  const all = squads.flatMap(s => s.members.map(m => ({ ...s, member:m })));
+  if (!all.length) { body.innerHTML += '<div class="empty">Aucun historique.</div>'; return; }
+  squads.slice(0,5).forEach((s,i) => {
+    const el = document.createElement('div'); el.className = 'squad-member';
+    el.innerHTML = `
+      <div style="width:36px;height:36px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:.9rem">🏆</div>
+      <div class="member-info">
+        <div class="member-name" style="font-size:.8rem">${s.name} · ${s.game}</div>
+        <div class="member-role">${s.members.length} membres · ${timeAgo(s.created_at)}</div>
+      </div>`;
+    body.appendChild(el);
+  });
+}
+
+function switchTab(el, tab) {
+  document.querySelectorAll('.squad-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  loadSquad(tab);
+}
+
+// ── NOTIFICATIONS ──────────────────────────────────────────
+async function loadNotifs() {
+  try {
+    const res    = await fetch(`${API}/api/notifications`, { headers: headers() });
+    const notifs = await res.json();
+    const list   = document.getElementById('notif-list');
+    list.innerHTML = '';
+    let unread = 0;
+    notifs.forEach(n => {
+      if (!n.read) unread++;
+      const cls  = n.read ? 'read' : (n.type === 'invite' || n.type === 'rating' ? 'new' : 'unread');
+      const item = document.createElement('div');
+      item.className = `notif-item ${cls}`;
+      item.innerHTML = `<div class="notif-text">${n.message}</div><div class="notif-time">${timeAgo(n.created_at)}</div>`;
+      item.onclick   = () => markRead(n.id, item);
+      list.appendChild(item);
+    });
+    const badge = document.getElementById('notif-badge');
+    badge.textContent = unread;
+    badge.style.display = unread ? 'flex' : 'none';
+    if (!notifs.length) list.innerHTML = '<div class="empty">Aucune notification.</div>';
+  } catch {}
+}
+
+async function markRead(id, el) {
+  await fetch(`${API}/api/notifications/${id}/read`, { method:'PUT', headers: headers() });
+  if (el) { el.classList.remove('unread','new'); el.classList.add('read'); }
+  const badge = document.getElementById('notif-badge');
+  const cur = parseInt(badge.textContent) - 1;
+  badge.textContent = cur;
+  badge.style.display = cur > 0 ? 'flex' : 'none';
+}
+
+async function markAllRead() {
+  await fetch(`${API}/api/notifications/read-all`, { method:'PUT', headers: headers() });
+  loadNotifs();
+}
+
+// ── GAME FILTER ────────────────────────────────────────────
+function toggleGame(el) {
+  const g = el.dataset.game;
+  if (activeGames.has(g)) {
+    if (activeGames.size === 1) return;
+    activeGames.delete(g); el.classList.remove('active');
+  } else {
+    activeGames.add(g); el.classList.add('active');
+  }
+  loadPlayers();
+}
+
+function applyFilter(key, val) {
+  if (key === 'game') {
+    if (val) { activeGames.clear(); activeGames.add(val); }
+    else { activeGames = new Set(['Valorant','CS2','League of Legends']); }
+  }
+  loadPlayers();
+}
+
+// ── PROFILE EDIT ───────────────────────────────────────────
+async function openProfile() {
+  const me = myUser;
+  if (!me) return;
+  document.getElementById('modal-profile-name').textContent = me.username;
+  document.getElementById('my-game').value  = me.game  || 'Valorant';
+  document.getElementById('my-rank').value  = me.rank  || 'Gold 1';
+  document.getElementById('my-dispo').value = me.availability || 'Soir';
+  document.getElementById('my-city').value  = me.city  || '';
+  document.getElementById('my-bio').value   = me.bio   || '';
+  openModal('modal-profile');
+}
+
+async function saveProfile() {
+  const body = {
+    game: document.getElementById('my-game').value,
+    rank: document.getElementById('my-rank').value,
+    availability: document.getElementById('my-dispo').value,
+    city: document.getElementById('my-city').value,
+    bio: document.getElementById('my-bio').value,
+    style: myUser?.style || 50
+  };
+  try {
+    await fetch(`${API}/api/me`, { method:'PUT', headers: headers(), body: JSON.stringify(body) });
+    closeModal('modal-profile');
+    showToast('✅ Profil mis à jour !');
+    await loadMe();
+    loadPlayers();
+  } catch { showToast('⚠️ Erreur'); }
+}
+
+// ── WEBSOCKET ──────────────────────────────────────────────
+function connectWS() {
+  try {
+    const wsProto = location.protocol === 'https:' ? 'wss' : 'ws';
+    const ws = new WebSocket(`${wsProto}://${location.host}`);
+    ws.onopen    = () => ws.send(JSON.stringify({ type:'auth', token }));
+    ws.onmessage = e => {
+      const msg = JSON.parse(e.data);
+      if (msg.type === 'notification') {
+        showToast('🔔 ' + msg.notif.message);
+        loadNotifs();
+      }
+    };
+    ws.onclose = () => setTimeout(connectWS, 5000);
+  } catch {}
+}
+
+// ── INIT ───────────────────────────────────────────────────
+(async () => {
+  await loadMe();
+  await Promise.all([ loadPlayers(), loadSquad(), loadNotifs() ]);
+  connectWS();
+  // Poll notifs every 30s
+  setInterval(loadNotifs, 30000);
+})();
+</script>
+</body>
+</html>

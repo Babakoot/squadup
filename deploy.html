@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SquadUp — Guide de déploiement</title>
+  <style>
+    :root{--bg:#0d0d1a;--panel:#161628;--card:#1e1e36;--border:#2a2a48;
+      --purple:#7c6ff7;--purple-l:#9b8ffa;--green:#4ade80;--teal:#2dd4bf;
+      --yellow:#fbbf24;--white:#fff;--grey:#7878a0;--text:#d0d0e8}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;line-height:1.7}
+    .topbar{background:var(--panel);border-bottom:1px solid var(--border);padding:.9rem 2rem;display:flex;align-items:center;gap:1rem}
+    .topbar-logo{font-size:1.1rem;font-weight:800;color:var(--white)}
+    .topbar span{color:var(--grey);font-size:.85rem}
+    .page{max-width:860px;margin:0 auto;padding:3rem 1.5rem 5rem}
+    h1{font-size:2.2rem;font-weight:900;color:var(--white);margin-bottom:.4rem}
+    .sub{color:var(--grey);font-size:1rem;margin-bottom:3rem}
+    h2{font-size:1.2rem;font-weight:800;color:var(--white);margin:2.5rem 0 1rem;display:flex;align-items:center;gap:.6rem}
+    h2 .step{width:28px;height:28px;background:var(--purple);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.78rem;font-weight:900;flex-shrink:0}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:1.4rem 1.6rem;margin-bottom:1rem}
+    .card p{font-size:.92rem;color:var(--text);margin-bottom:.8rem}
+    .card p:last-child{margin-bottom:0}
+    .card p strong{color:var(--white)}
+    code{background:rgba(124,111,247,.15);border:1px solid rgba(124,111,247,.25);border-radius:6px;
+      padding:.15rem .5rem;font-size:.85rem;color:var(--purple-l);font-family:'Consolas',monospace}
+    pre{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1rem 1.2rem;
+      font-size:.82rem;color:var(--teal);font-family:'Consolas',monospace;overflow-x:auto;margin:.8rem 0}
+    .badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(74,222,128,.1);
+      border:1px solid rgba(74,222,128,.25);color:var(--green);border-radius:6px;
+      padding:.2rem .7rem;font-size:.78rem;font-weight:700}
+    .warn{background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:10px;
+      padding:.9rem 1.2rem;font-size:.85rem;color:var(--yellow);margin:.8rem 0}
+    table{width:100%;border-collapse:collapse;font-size:.87rem}
+    th{text-align:left;color:var(--grey);font-weight:700;padding:.6rem 1rem;border-bottom:1px solid var(--border)}
+    td{padding:.6rem 1rem;border-bottom:1px solid rgba(42,42,72,.5);color:var(--text)}
+    td:first-child{font-family:'Consolas',monospace;color:var(--purple-l);font-size:.82rem}
+    td code{background:none;border:none;padding:0;color:var(--teal)}
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:600px){.grid2{grid-template-columns:1fr}}
+    .file-list{list-style:none;display:flex;flex-direction:column;gap:.4rem}
+    .file-list li{display:flex;align-items:center;gap:.7rem;font-size:.85rem}
+    .file-list li::before{content:'📄';font-size:.9rem}
+    .file-list li span{color:var(--grey);font-size:.78rem}
+    .highlight{border-left:3px solid var(--purple);padding-left:1rem}
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo">🎮 SquadUp</div>
+  <span>Guide de déploiement</span>
+</div>
+
+<div class="page">
+  <h1>Déployer SquadUp en production</h1>
+  <p class="sub">Héberge ton app gratuitement sur Railway en moins de 10 minutes.</p>
+
+  <!-- STRUCTURE -->
+  <h2><span class="step">0</span> Structure du projet</h2>
+  <div class="card">
+    <div class="grid2">
+      <div>
+        <p><strong>Frontend (HTML/CSS/JS)</strong></p>
+        <ul class="file-list">
+          <li>index.html <span>Landing page</span></li>
+          <li>login.html <span>Connexion / inscription</span></li>
+          <li>app.html <span>Dashboard principal</span></li>
+          <li>settings.html <span>Paramètres compte</span></li>
+          <li>404.html <span>Page d'erreur</span></li>
+        </ul>
+      </div>
+      <div>
+        <p><strong>Backend (Node.js)</strong></p>
+        <ul class="file-list">
+          <li>server/server.js <span>API REST + WebSocket</span></li>
+          <li>server/db.js <span>PostgreSQL + JSON adapter</span></li>
+          <li>package.json <span>Dépendances (racine)</span></li>
+          <li>railway.json <span>Config Railway</span></li>
+          <li>.env.example <span>Variables d'environnement</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCAL -->
+  <h2><span class="step">1</span> Lancer en local</h2>
+  <div class="card">
+    <p>Double-clique sur <strong>install.bat</strong> (une seule fois), puis <strong>start.bat</strong> à chaque démarrage.</p>
+    <pre>http://localhost:3001</pre>
+    <p>Compte démo : <code>axel@demo.com</code> / <code>demo123</code></p>
+  </div>
+
+  <!-- GIT -->
+  <h2><span class="step">2</span> Mettre le code sur GitHub</h2>
+  <div class="card">
+    <p>Va sur <strong>github.com</strong>, crée un nouveau dépôt (ex: <code>squadup</code>), puis dans Git Bash :</p>
+    <pre>git init
+git add .
+git commit -m "SquadUp MVP initial"
+git branch -M main
+git remote add origin https://github.com/TON_USERNAME/squadup.git
+git push -u origin main</pre>
+    <div class="warn">⚠️ Assure-toi que le fichier <code>.env</code> (si tu l'as créé) est dans <code>.gitignore</code>. Ne publie jamais tes secrets.</div>
+  </div>
+
+  <!-- RAILWAY -->
+  <h2><span class="step">3</span> Déployer sur Railway</h2>
+  <div class="card">
+    <p><strong>3.1</strong> — Va sur <strong>railway.app</strong> et connecte-toi avec GitHub.</p>
+    <p><strong>3.2</strong> — Clique <strong>New Project → Deploy from GitHub repo</strong> → sélectionne ton repo <code>squadup</code>.</p>
+    <p><strong>3.3</strong> — Railway détecte automatiquement le <code>package.json</code> et lance <code>npm start</code>.</p>
+    <p><strong>3.4</strong> — Dans l'onglet <strong>Variables</strong> de ton service, ajoute :</p>
+    <table>
+      <tr><th>Variable</th><th>Valeur</th></tr>
+      <tr><td>NODE_ENV</td><td><code>production</code></td></tr>
+      <tr><td>JWT_SECRET</td><td><code>une-longue-chaine-aleatoire-ici</code></td></tr>
+    </table>
+  </div>
+
+  <!-- POSTGRESQL -->
+  <h2><span class="step">4</span> Ajouter PostgreSQL (base de données persistante)</h2>
+  <div class="card">
+    <p><strong>4.1</strong> — Dans ton projet Railway, clique <strong>New → Database → Add PostgreSQL</strong>.</p>
+    <p><strong>4.2</strong> — Railway injecte automatiquement la variable <code>DATABASE_URL</code> dans ton service. <span class="badge">✓ Automatique</span></p>
+    <p><strong>4.3</strong> — Redémarre ton service. Le schéma SQL sera créé automatiquement au démarrage.</p>
+    <div class="warn">Sans PostgreSQL, les données sont stockées dans un fichier JSON en mémoire — elles seront perdues à chaque redémarrage.</div>
+  </div>
+
+  <!-- DOMAIN -->
+  <h2><span class="step">5</span> Domaine personnalisé (optionnel)</h2>
+  <div class="card">
+    <p>Railway fournit un domaine gratuit : <code>squadup-xxx.railway.app</code></p>
+    <p>Pour un domaine custom (ex: <code>squadup.gg</code>) :</p>
+    <p><strong>5.1</strong> — Onglet <strong>Settings → Domains → Add Custom Domain</strong>.</p>
+    <p><strong>5.2</strong> — Ajoute le record CNAME chez ton registrar DNS.</p>
+    <p><strong>5.3</strong> — SSL/HTTPS est géré automatiquement par Railway. <span class="badge">✓ Gratuit</span></p>
+  </div>
+
+  <!-- CHECKLIST -->
+  <h2><span class="step">6</span> Checklist avant lancement</h2>
+  <div class="card">
+    <div class="highlight">
+      <p>✅ <code>NODE_ENV=production</code> défini sur Railway</p>
+      <p>✅ <code>JWT_SECRET</code> long et aléatoire (≥ 32 caractères)</p>
+      <p>✅ PostgreSQL connecté (<code>DATABASE_URL</code> présent)</p>
+      <p>✅ Le endpoint <code>/health</code> répond <code>200 OK</code></p>
+      <p>✅ Inscription et connexion testées en production</p>
+      <p>✅ Pas de credentials dans le code committé sur GitHub</p>
+    </div>
+  </div>
+
+  <!-- API REF -->
+  <h2><span class="step">7</span> Référence API</h2>
+  <div class="card">
+    <table>
+      <tr><th>Méthode</th><th>Route</th><th>Description</th></tr>
+      <tr><td>POST</td><td>/api/register</td><td>Créer un compte</td></tr>
+      <tr><td>POST</td><td>/api/login</td><td>Connexion → JWT</td></tr>
+      <tr><td>GET</td><td>/api/me</td><td>Mon profil (auth)</td></tr>
+      <tr><td>PUT</td><td>/api/me</td><td>Modifier mon profil (auth)</td></tr>
+      <tr><td>POST</td><td>/api/me/change-password</td><td>Changer mot de passe (auth)</td></tr>
+      <tr><td>DELETE</td><td>/api/me</td><td>Supprimer compte (auth)</td></tr>
+      <tr><td>GET</td><td>/api/match?q=</td><td>Matching de joueurs (auth)</td></tr>
+      <tr><td>GET</td><td>/api/squads/mine</td><td>Mes squads (auth)</td></tr>
+      <tr><td>POST</td><td>/api/squads</td><td>Créer un squad (auth)</td></tr>
+      <tr><td>POST</td><td>/api/invite</td><td>Inviter un joueur (auth)</td></tr>
+      <tr><td>GET</td><td>/api/invitations</td><td>Invitations reçues (auth)</td></tr>
+      <tr><td>GET</td><td>/api/notifications</td><td>Mes notifs (auth)</td></tr>
+      <tr><td>POST</td><td>/api/rate</td><td>Évaluer un joueur (auth)</td></tr>
+      <tr><td>GET</td><td>/health</td><td>Health check</td></tr>
+      <tr><td>WS</td><td>ws://…/</td><td>Notifs temps réel</td></tr>
+    </table>
+  </div>
+
+</div>
+</body>
+</html>

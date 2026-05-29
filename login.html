@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadUp — Connexion</title>
+  <style>
+    :root {
+      --bg: #0d0d1a; --card: #1a1a35; --border: #2a2a48;
+      --purple: #7c6ff7; --purple-l: #9b8ffa; --green: #4ade80;
+      --white: #ffffff; --grey: #7878a0; --text: #d0d0e8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; padding: 2rem;
+    }
+    .glow {
+      position: fixed; border-radius: 50%; filter: blur(120px);
+      opacity: .3; pointer-events: none;
+    }
+    .glow-1 { width:500px; height:500px; background:var(--purple); top:-150px; right:-100px; }
+    .glow-2 { width:350px; height:350px; background:#2dd4bf;        bottom:-100px; left:-80px; }
+
+    .logo {
+      display: flex; align-items: center; gap: .6rem;
+      font-size: 1.6rem; font-weight: 900; color: var(--white);
+      margin-bottom: 2rem; text-decoration: none;
+    }
+
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 2.2rem; width: 100%; max-width: 420px;
+      position: relative; z-index: 1;
+    }
+
+    /* tabs */
+    .tabs { display: flex; margin-bottom: 1.8rem; gap: .5rem; }
+    .tab {
+      flex: 1; padding: .65rem; border-radius: 10px; text-align: center;
+      font-weight: 700; font-size: .9rem; cursor: pointer;
+      border: 1px solid var(--border); color: var(--grey);
+      transition: all .2s; background: transparent;
+    }
+    .tab.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+    /* form */
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; font-size: .82rem; font-weight: 600; color: var(--text); margin-bottom: .35rem; }
+    input {
+      width: 100%; background: #12122a; border: 1px solid var(--border);
+      border-radius: 10px; padding: .7rem 1rem; color: var(--white);
+      font-size: .95rem; outline: none; transition: border-color .2s;
+      font-family: inherit;
+    }
+    input:focus { border-color: var(--purple); }
+    input::placeholder { color: var(--grey); }
+
+    .btn {
+      width: 100%; background: var(--purple); color: #fff;
+      border: none; border-radius: 10px; padding: .85rem;
+      font-size: 1rem; font-weight: 700; cursor: pointer;
+      transition: background .2s; font-family: inherit; margin-top: .5rem;
+    }
+    .btn:hover { background: var(--purple-l); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+
+    .divider {
+      text-align: center; color: var(--grey); font-size: .8rem;
+      margin: 1.2rem 0; position: relative;
+    }
+    .divider::before, .divider::after {
+      content:''; position: absolute; top: 50%;
+      width: 40%; height: 1px; background: var(--border);
+    }
+    .divider::before { left: 0; }
+    .divider::after  { right: 0; }
+
+    .demo-btn {
+      width: 100%; background: transparent;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: .75rem; color: var(--grey); font-size: .88rem;
+      font-weight: 600; cursor: pointer; transition: all .2s;
+      font-family: inherit;
+    }
+    .demo-btn:hover { border-color: var(--purple-l); color: var(--purple-l); }
+
+    .error {
+      background: rgba(239,68,68,.12); border: 1px solid rgba(239,68,68,.3);
+      color: #f87171; border-radius: 8px; padding: .6rem .9rem;
+      font-size: .83rem; margin-bottom: 1rem; display: none;
+    }
+    .error.show { display: block; }
+
+    .success {
+      background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.3);
+      color: var(--green); border-radius: 8px; padding: .6rem .9rem;
+      font-size: .83rem; margin-bottom: 1rem; display: none;
+    }
+    .success.show { display: block; }
+
+    .footer-note {
+      margin-top: 1.5rem; text-align: center;
+      font-size: .78rem; color: var(--grey);
+    }
+    .footer-note a { color: var(--purple-l); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+
+  <a href="index.html" class="logo">🎮 SquadUp</a>
+
+  <div class="card">
+    <div class="tabs">
+      <button class="tab active" onclick="setTab('login')">Connexion</button>
+      <button class="tab"        onclick="setTab('register')">Inscription</button>
+    </div>
+
+    <div id="error-box"   class="error"></div>
+    <div id="success-box" class="success"></div>
+
+    <!-- LOGIN -->
+    <div id="login-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="l-email" placeholder="ton@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="l-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()" />
+      </div>
+      <button class="btn" onclick="doLogin()">Se connecter →</button>
+
+      <div class="divider">ou</div>
+      <button class="demo-btn" onclick="demoLogin()">🎮 Connexion avec le compte démo</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="register-form" style="display:none">
+      <div class="form-group">
+        <label>Pseudo</label>
+        <input type="text" id="r-username" placeholder="TonPseudo_GG" />
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="r-email" placeholder="ton@email.com" />
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input type="password" id="r-pass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doRegister()" />
+      </div>
+      <button class="btn" onclick="doRegister()">Créer mon compte →</button>
+    </div>
+
+    <p class="footer-note">
+      En continuant, tu acceptes les <a href="#">CGU</a> de SquadUp.
+    </p>
+  </div>
+
+  <script>
+    const API = '';
+    let currentTab = 'login';
+
+    // Si déjà connecté → app
+    if (localStorage.getItem('squadup_token')) location.href = 'app.html';
+
+    function setTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.tab').forEach((t,i) => {
+        t.classList.toggle('active', (i===0 && tab==='login') || (i===1 && tab==='register'));
+      });
+      document.getElementById('login-form').style.display    = tab === 'login'    ? 'block' : 'none';
+      document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+      clearMessages();
+    }
+
+    function showError(msg)   { const el = document.getElementById('error-box');   el.textContent = msg; el.className = 'error show'; }
+    function showSuccess(msg) { const el = document.getElementById('success-box'); el.textContent = msg; el.className = 'success show'; }
+    function clearMessages()  { document.getElementById('error-box').className = 'error'; document.getElementById('success-box').className = 'success'; }
+
+    async function doLogin() {
+      clearMessages();
+      const email = document.getElementById('l-email').value.trim();
+      const pass  = document.getElementById('l-pass').value;
+      if (!email || !pass) return showError('Remplis tous les champs.');
+      try {
+        const res  = await fetch(`${API}/api/login`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email, password: pass }) });
+        const data = await res.json();
+        if (!res.ok) return showError(data.error);
+        localStorage.setItem('squadup_token', data.token);
+        localStorage.setItem('squadup_user',  JSON.stringify(data.user));
+        showSuccess('Connexion réussie ! Redirection…');
+        setTimeout(() => location.href = 'app.html', 700);
+      } catch { showError('Impossible de joindre le serveur. Lance start.bat d\'abord.'); }
+    }
+
+    async function doRegister() {
+      clearMessages();
+      const username = document.getElementById('r-username').value.trim();
+      const email    = document.getElementById('r-email').value.trim();
+      const pass     = document.getElementById('r-pass').value;
+      if (!username || !email || !pass) return showError('Remplis tous les champs.');
+      if (pass.length < 6) return showError('Mot de passe trop court (6 caractères min).');
+      try {
+        const res  = await fetch(`${API}/api/register`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ username, email, password: pass }) });
+        const data = await res.json();
+        if (!res.ok) return showError(data.error);
+        localStorage.setItem('squadup_token', data.token);
+        localStorage.setItem('squadup_user',  JSON.stringify(data.user));
+        showSuccess('Compte créé ! Bienvenue sur SquadUp 🎮');
+        setTimeout(() => location.href = 'app.html', 800);
+      } catch { showError('Impossible de joindre le serveur. Lance start.bat d\'abord.'); }
+    }
+
+    function demoLogin() {
+      document.getElementById('l-email').value = 'axel@demo.com';
+      document.getElementById('l-pass').value  = 'demo123';
+      doLogin();
+    }
+  </script>
+</body>
+</html>

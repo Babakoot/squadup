@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SquadUp — Trouve ton squad. Domine le jeu.</title>
+  <style>
+    :root {
+      --bg:        #0d0d1a;
+      --bg2:       #12122a;
+      --card:      #1a1a35;
+      --border:    #2a2a50;
+      --purple:    #7c6ff7;
+      --purple-l:  #9b8ffa;
+      --green:     #4ade80;
+      --teal:      #2dd4bf;
+      --white:     #ffffff;
+      --grey:      #8888aa;
+      --text:      #e0e0f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2.5rem;
+      background: rgba(13,13,26,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: .6rem;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--white);
+      text-decoration: none;
+    }
+
+    .nav-logo span.icon { font-size: 1.5rem; }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--grey);
+      text-decoration: none;
+      font-size: .95rem;
+      transition: color .2s;
+    }
+
+    .nav-links a:hover { color: var(--purple-l); }
+
+    .nav-cta {
+      background: var(--purple);
+      color: #fff;
+      padding: .5rem 1.3rem;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: background .2s, transform .15s;
+    }
+
+    .nav-cta:hover { background: var(--purple-l); transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8rem 2rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(120px);
+      opacity: .35;
+      pointer-events: none;
+    }
+
+    .glow-1 {
+      width: 600px; height: 600px;
+      background: var(--purple);
+      top: -150px; right: -150px;
+    }
+
+    .glow-2 {
+      width: 400px; height: 400px;
+      background: var(--teal);
+      bottom: -100px; left: -100px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
+      background: rgba(124,111,247,.15);
+      border: 1px solid rgba(124,111,247,.4);
+      border-radius: 999px;
+      padding: .35rem 1rem;
+      font-size: .82rem;
+      color: var(--purple-l);
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+      letter-spacing: .04em;
+    }
+
+    .hero-badge .dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: .5; transform: scale(1.4); }
+    }
+
+    #hero h1 {
+      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.08;
+      letter-spacing: -.02em;
+      max-width: 900px;
+    }
+
+    #hero h1 .accent { color: var(--purple-l); }
+
+    #hero .tagline {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--grey);
+      margin-top: 1.2rem;
+      max-width: 560px;
+    }
+
+    .hero-tags {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .hero-tags span {
+      background: rgba(255,255,255,.05);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: .3rem .9rem;
+      font-size: .85rem;
+      color: var(--grey);
+      font-weight: 500;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2.5rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: var(--purple);
+      color: #fff;
+      padding: .9rem 2.2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      transition: all .2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--purple-l);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(124,111,247,.4);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      padding: .9rem 2.2rem;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 1.05rem;
+      transition: all .2s;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--purple);
+      color: var(--purple-l);
+    }
+
+    /* ── SECTIONS ── */
+    section { padding: 6rem 2rem; }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-size: .8rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--purple-l);
+      margin-bottom: .8rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4.5vw, 3.2rem);
+      font-weight: 900;
+      color: var(--white);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      max-width: 700px;
+    }
+
+    /* ── CARDS GRID ── */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      transition: border-color .25s, transform .2s;
+    }
+
+    .card:hover {
+      border-color: var(--purple);
+      transform: translateY(-3px);
+    }
+
+    .card-icon {
+      font-size: 2.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: .5rem;
+    }
+
+    .card p {
+      font-size: .95rem;
+      color: var(--grey);
+    }
+
+    /* ── PROBLEM ── */
+    #problem { background: var(--bg2); }
+
+    /* ── SOLUTION ── */
+    .solution-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem 2rem;
+      display: flex;
+      gap: 1.2rem;
+      align-items: flex-start;
+      transition: border-color .25s, transform .2s;
+    }
+
+    .solution-card:hover {
+      border-color: var(--purple);
+      transform: translateY(-2px);
+    }
+
+    .sol-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(124,111,247,.12);
+      border-radius: 12px;
+    }
+
+    .sol-body h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: .3rem;
+    }
+
+    .sol-body p {
+      font-size: .9rem;
+      color: var(--grey);
+    }
+
+    /* ── MARCHÉ ── */
+    #market { background: var(--bg2); }
+
+    .stat-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      transition: border-color .25s, transform .2s;
+    }
+
+    .stat-card:hover {
+      border-color: var(--teal);
+      transform: translateY(-3px);
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: var(--teal);
+      line-height: 1;
+      margin-bottom: .6rem;
+    }
+
+    .stat-label {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: .3rem;
+    }
+
+    .stat-sub {
+      font-size: .85rem;
+      color: var(--grey);
+    }
+
+    .market-note {
+      margin-top: 2.5rem;
+      text-align: center;
+      font-style: italic;
+      color: var(--grey);
+      font-size: .95rem;
+    }
+
+    /* ── PRICING ── */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+      align-items: start;
+    }
+
+    .pricing-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.2rem 2rem;
+      position: relative;
+      transition: border-color .25s, transform .2s;
+    }
+
+    .pricing-card:hover { transform: translateY(-3px); }
+
+    .pricing-card.featured {
+      border-color: var(--purple);
+      background: linear-gradient(145deg, #1e1840, #1a1a35);
+    }
+
+    .featured-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--purple);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 700;
+      padding: .3rem 1.2rem;
+      border-radius: 999px;
+      letter-spacing: .05em;
+    }
+
+    .plan-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--white);
+      margin-bottom: .6rem;
+    }
+
+    .plan-price {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: var(--purple-l);
+      line-height: 1;
+    }
+
+    .pricing-card.featured .plan-price { color: var(--purple-l); }
+    .pricing-card:last-child .plan-price { color: var(--teal); }
+
+    .plan-period {
+      font-size: .9rem;
+      color: var(--grey);
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .8rem;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: .7rem;
+      font-size: .9rem;
+      color: var(--text);
+    }
+
+    .plan-features li::before {
+      content: '✓';
+      color: var(--green);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .plan-btn {
+      display: block;
+      text-align: center;
+      margin-top: 2rem;
+      padding: .8rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: .95rem;
+      text-decoration: none;
+      transition: all .2s;
+      cursor: pointer;
+    }
+
+    .plan-btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .plan-btn-outline:hover { border-color: var(--purple); color: var(--purple-l); }
+
+    .plan-btn-filled {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .plan-btn-filled:hover {
+      background: var(--purple-l);
+      box-shadow: 0 6px 20px rgba(124,111,247,.4);
+    }
+
+    .plan-btn-teal {
+      border: 1px solid var(--teal);
+      color: var(--teal);
+    }
+
+    .plan-btn-teal:hover {
+      background: rgba(45,212,191,.1);
+    }
+
+    /* ── ROADMAP ── */
+    #roadmap { background: var(--bg2); }
+
+    .timeline {
+      margin-top: 3rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.5rem;
+      position: relative;
+    }
+
+    .timeline-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.8rem;
+      position: relative;
+    }
+
+    .timeline-card:nth-child(1),
+    .timeline-card:nth-child(2) {
+      border-top: 3px solid var(--purple);
+    }
+
+    .timeline-card:nth-child(3),
+    .timeline-card:nth-child(4) {
+      border-top: 3px solid var(--teal);
+    }
+
+    .tl-period {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--purple-l);
+      margin-bottom: .5rem;
+    }
+
+    .timeline-card:nth-child(3) .tl-period,
+    .timeline-card:nth-child(4) .tl-period {
+      color: var(--teal);
+    }
+
+    .tl-phase {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 1rem;
+    }
+
+    .tl-items {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
+    }
+
+    .tl-items li {
+      font-size: .9rem;
+      color: var(--grey);
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+    }
+
+    .tl-items li::before {
+      content: '·';
+      color: var(--purple-l);
+      font-size: 1.2rem;
+    }
+
+    /* ── CTA FINAL ── */
+    #cta {
+      background: radial-gradient(ellipse at center, rgba(124,111,247,.2) 0%, transparent 70%);
+      text-align: center;
+      padding: 8rem 2rem;
+    }
+
+    #cta .rocket { font-size: 4rem; margin-bottom: 1.5rem; display: block; }
+
+    #cta h2 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      font-weight: 900;
+      color: var(--white);
+      margin-bottom: 1rem;
+      letter-spacing: -.02em;
+    }
+
+    #cta p {
+      font-size: 1.1rem;
+      color: var(--grey);
+      max-width: 520px;
+      margin: 0 auto 2.5rem;
+    }
+
+    .contact-info {
+      margin-top: 2.5rem;
+      font-size: .9rem;
+      color: var(--grey);
+    }
+
+    .contact-info a {
+      color: var(--purple-l);
+      text-decoration: none;
+    }
+
+    .contact-info a:hover { text-decoration: underline; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(6px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      max-width: 480px;
+      width: 90%;
+      position: relative;
+      animation: modalIn .25s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.95) translateY(20px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.2rem; right: 1.5rem;
+      background: none; border: none;
+      color: var(--grey); font-size: 1.5rem;
+      cursor: pointer; line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--white); }
+
+    .modal h3 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: .5rem;
+    }
+
+    .modal p {
+      color: var(--grey);
+      font-size: .95rem;
+      margin-bottom: 1.8rem;
+    }
+
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: .4rem;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: .75rem 1rem;
+      color: var(--white);
+      font-size: .95rem;
+      transition: border-color .2s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      border-color: var(--purple);
+    }
+
+    .form-group textarea { resize: vertical; min-height: 80px; }
+
+    .form-submit {
+      width: 100%;
+      background: var(--purple);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: .9rem;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .2s;
+      font-family: inherit;
+    }
+
+    .form-submit:hover { background: var(--purple-l); }
+
+    .form-success {
+      display: none;
+      text-align: center;
+      padding: 1.5rem 0;
+    }
+
+    .form-success .check { font-size: 3rem; margin-bottom: .8rem; display: block; }
+
+    .form-success h4 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: .5rem;
+    }
+
+    .form-success p { color: var(--grey); }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      text-align: center;
+      color: var(--grey);
+      font-size: .85rem;
+    }
+
+    footer .foot-logo {
+      font-weight: 800;
+      color: var(--white);
+      font-size: 1rem;
+      margin-bottom: .5rem;
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .6s ease, transform .6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      nav { padding: 1rem 1.2rem; }
+      .nav-links { display: none; }
+      section { padding: 4rem 1.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">
+    <span class="icon">🎮</span> SquadUp
+  </a>
+  <ul class="nav-links">
+    <li><a href="#problem">Problème</a></li>
+    <li><a href="#solution">Solution</a></li>
+    <li><a href="#market">Marché</a></li>
+    <li><a href="#pricing">Tarifs</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+  <a href="#cta" class="nav-cta">Rejoindre →</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-glow glow-1"></div>
+  <div class="hero-glow glow-2"></div>
+
+  <div class="hero-badge">
+    <span class="dot"></span>
+    MVP · 2025 · Early Access
+  </div>
+
+  <h1>Trouve ton squad.<br><span class="accent">Domine le jeu.</span></h1>
+
+  <p class="tagline">Le réseau social des gamers compétitifs. Matching intelligent, zéro toxicité, multi-jeux.</p>
+
+  <div class="hero-tags">
+    <span>FPS</span>
+    <span>MOBA</span>
+    <span>Esport</span>
+    <span>Valorant</span>
+    <span>CS2</span>
+    <span>LoL</span>
+  </div>
+
+  <div class="hero-buttons">
+    <a href="#" class="btn-primary" onclick="openModal('early')">Rejoindre la bêta →</a>
+    <a href="#solution" class="btn-secondary">Voir comment ça marche</a>
+  </div>
+</section>
+
+<!-- PROBLÈME -->
+<section id="problem">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Le problème</p>
+      <h2 class="section-title">Trouver des coéquipiers compétitifs est une galère.</h2>
+    </div>
+    <div class="grid-3">
+      <div class="card reveal">
+        <div class="card-icon">😤</div>
+        <h3>Lobbies toxiques</h3>
+        <p>Les matchs publics sont imprévisibles et frustraants. Tu perds du MMR à cause des autres.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">🔍</div>
+        <h3>Discord trop généraliste</h3>
+        <p>Des milliers de serveurs, aucun matching intelligent. Tu passes plus de temps à chercher qu'à jouer.</p>
+      </div>
+      <div class="card reveal">
+        <div class="card-icon">📋</div>
+        <h3>Sites LFG archaïques</h3>
+        <p>Interfaces datées, aucun critère de compatibilité réelle. Le rang seul ne suffit pas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SOLUTION -->
+<section id="solution">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">La solution</p>
+      <h2 class="section-title">SquadUp : le matching intelligent entre joueurs compétitifs.</h2>
+    </div>
+    <div class="grid-2">
+      <div class="solution-card reveal">
+        <div class="sol-icon">👥</div>
+        <div class="sol-body">
+          <h3>Style de jeu</h3>
+          <p>Stratège, agressif, support — pas juste le rang. Trouve des joueurs qui jouent comme toi.</p>
+        </div>
+      </div>
+      <div class="solution-card reveal">
+        <div class="sol-icon">⭐</div>
+        <div class="sol-body">
+          <h3>Score de fiabilité</h3>
+          <p>Présence, comportement, évalué par la communauté. Exit les no-shows et les toxiques.</p>
+        </div>
+      </div>
+      <div class="solution-card reveal">
+        <div class="sol-icon">🎮</div>
+        <div class="sol-body">
+          <h3>Multi-jeux</h3>
+          <p>Valorant, CS2, LoL — un profil unifié pour tous tes jeux. Une seule plateforme.</p>
+        </div>
+      </div>
+      <div class="solution-card reveal">
+        <div class="sol-icon">🛡️</div>
+        <div class="sol-body">
+          <h3>Zéro toxicité</h3>
+          <p>Système de réputation intégré. La communauté s'auto-régule pour une expérience saine.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARCHÉ -->
+<section id="market">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Le marché</p>
+      <h2 class="section-title">Un marché massif et sous-équipé.</h2>
+    </div>
+    <div class="stat-cards">
+      <div class="stat-card reveal">
+        <div class="stat-number">3.3Md</div>
+        <div class="stat-label">gamers dans le monde</div>
+        <div class="stat-sub">en 2024</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-number">900M+</div>
+        <div class="stat-label">joueurs FPS/MOBA</div>
+        <div class="stat-sub">cible principale</div>
+      </div>
+      <div class="stat-card reveal">
+        <div class="stat-number">38Md$</div>
+        <div class="stat-label">marché esport & gaming social</div>
+        <div class="stat-sub">projection 2027</div>
+      </div>
+    </div>
+    <p class="market-note reveal">Notre cible MVP : joueurs FPS/MOBA compétitifs, 16–30 ans, Europe &amp; Amérique du Nord.</p>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Modèle économique</p>
+      <h2 class="section-title">Freemium + abonnement Pro.</h2>
+    </div>
+    <div class="pricing-grid">
+
+      <!-- Gratuit -->
+      <div class="pricing-card reveal">
+        <div class="plan-name">Gratuit</div>
+        <div class="plan-price">0€</div>
+        <div class="plan-period">pour toujours</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Profil joueur de base</li>
+          <li>5 recherches / jour</li>
+          <li>1 squad actif</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-outline" onclick="openModal('free')">Commencer gratuitement</a>
+      </div>
+
+      <!-- Pro -->
+      <div class="pricing-card featured reveal">
+        <div class="featured-badge">Recommandé</div>
+        <div class="plan-name">Pro</div>
+        <div class="plan-price">4.99€</div>
+        <div class="plan-period">/mois</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Recherches illimitées</li>
+          <li>Matching avancé</li>
+          <li>Stats détaillées</li>
+          <li>Badge Pro</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-filled" onclick="openModal('pro')">Passer Pro →</a>
+      </div>
+
+      <!-- Équipe -->
+      <div class="pricing-card reveal">
+        <div class="plan-name">Équipe</div>
+        <div class="plan-price">9.99€</div>
+        <div class="plan-period">/mois</div>
+        <div class="plan-divider"></div>
+        <ul class="plan-features">
+          <li>Jusqu'à 10 membres</li>
+          <li>Tournois privés</li>
+          <li>Dashboard d'équipe</li>
+        </ul>
+        <a href="#" class="plan-btn plan-btn-teal" onclick="openModal('team')">Créer mon équipe</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Roadmap</p>
+      <h2 class="section-title">De l'idée au produit en 9 mois.</h2>
+    </div>
+    <div class="timeline">
+      <div class="timeline-card reveal">
+        <div class="tl-period">M1 – M2</div>
+        <div class="tl-phase">MVP</div>
+        <ul class="tl-items">
+          <li>Profils joueurs</li>
+          <li>Recherche basique</li>
+          <li>Score fiabilité v1</li>
+        </ul>
+      </div>
+      <div class="timeline-card reveal">
+        <div class="tl-period">M3 – M4</div>
+        <div class="tl-phase">Beta</div>
+        <ul class="tl-items">
+          <li>100 early users</li>
+          <li>Intégrations Steam/Riot</li>
+          <li>Système de squads</li>
+        </ul>
+      </div>
+      <div class="timeline-card reveal">
+        <div class="tl-period">M5 – M6</div>
+        <div class="tl-phase">Lancement</div>
+        <ul class="tl-items">
+          <li>Marketing communauté</li>
+          <li>Abonnement Pro</li>
+          <li>Tournois intégrés</li>
+        </ul>
+      </div>
+      <div class="timeline-card reveal">
+        <div class="tl-period">M7 – M9</div>
+        <div class="tl-phase">Croissance</div>
+        <ul class="tl-items">
+          <li>Mobile app</li>
+          <li>Partenariats esport</li>
+          <li>1 000 utilisateurs actifs</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <span class="rocket">🚀</span>
+    <h2 class="reveal">Rejoins l'aventure.</h2>
+    <p class="reveal">On cherche des early adopters, des investisseurs et des partenaires gaming.</p>
+    <div class="hero-buttons" style="justify-content:center;">
+      <a href="#" class="btn-primary reveal" onclick="openModal('contact')">Contacte-nous →</a>
+      <a href="#pricing" class="btn-secondary reveal">Voir les offres</a>
+    </div>
+    <p class="contact-info reveal">
+      <a href="mailto:contact@squadup.gg">contact@squadup.gg</a>
+      &nbsp;·&nbsp;
+      squadup.gg
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">🎮 SquadUp</div>
+  <p>SquadUp © 2025 — Le réseau social des gamers compétitifs</p>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+
+    <div id="modal-form">
+      <h3 id="modal-title">Rejoindre SquadUp</h3>
+      <p id="modal-desc">Laisse-nous tes infos et on te contacte dès que c'est prêt.</p>
+
+      <div class="form-group">
+        <label for="f-name">Pseudo / Nom</label>
+        <input type="text" id="f-name" placeholder="Ex: ZyphirGG" />
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email</label>
+        <input type="email" id="f-email" placeholder="ton@email.com" />
+      </div>
+      <div class="form-group">
+        <label for="f-game">Jeu principal</label>
+        <select id="f-game">
+          <option value="">Choisir un jeu...</option>
+          <option>Valorant</option>
+          <option>CS2</option>
+          <option>League of Legends</option>
+          <option>Apex Legends</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group" id="f-role-group">
+        <label for="f-role">Ton rôle</label>
+        <select id="f-role">
+          <option value="">Qui es-tu ?</option>
+          <option>Joueur / Early adopter</option>
+          <option>Investisseur</option>
+          <option>Partenaire gaming / Esport</option>
+          <option>Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="f-msg">Message (optionnel)</label>
+        <textarea id="f-msg" placeholder="Dis-nous en plus..."></textarea>
+      </div>
+      <button class="form-submit" onclick="submitForm()">Envoyer →</button>
+    </div>
+
+    <div class="form-success" id="modal-success">
+      <span class="check">✅</span>
+      <h4>Message envoyé !</h4>
+      <p>Merci ! On te recontacte très vite.<br>Prépare-toi à dominer le jeu. 🎮</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Modal
+  const modalTitles = {
+    early:   ['Rejoindre la bêta 🎮', 'Sois parmi les premiers à tester SquadUp.'],
+    free:    ['Créer un compte gratuit', 'Démarre gratuitement, upgrade quand tu veux.'],
+    pro:     ['Passer en Pro ⭐', 'Accès illimité au matching avancé.'],
+    team:    ['Créer mon équipe 🏆', 'Jusqu\'à 10 membres, tournois privés, dashboard.'],
+    contact: ['Contacte-nous 🚀', 'Early adopter, investisseur ou partenaire — on veut te parler.'],
+  };
+
+  function openModal(type) {
+    const [title, desc] = modalTitles[type] || modalTitles.early;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent = desc;
+    document.getElementById('modal-form').style.display = 'block';
+    document.getElementById('modal-success').style.display = 'none';
+    document.getElementById('modal').classList.add('open');
+    return false;
+  }
+
+  function closeModal() {
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  function closeModalOverlay(e) {
+    if (e.target === document.getElementById('modal')) closeModal();
+  }
+
+  function submitForm() {
+    const name  = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    if (!name || !email) {
+      alert('Merci de remplir au moins ton pseudo et ton email.');
+      return;
+    }
+    document.getElementById('modal-form').style.display = 'none';
+    document.getElementById('modal-success').style.display = 'block';
+  }
+
+  // Prevent default on all modal trigger links
+  document.querySelectorAll('[onclick^="openModal"]').forEach(el => {
+    el.addEventListener('click', e => e.preventDefault());
+  });
+</script>
+
+</body>
+</html>

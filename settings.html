@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SquadUp — Paramètres</title>
+  <style>
+    :root{--bg:#0d0d1a;--panel:#161628;--card:#1e1e36;--border:#2a2a48;
+      --purple:#7c6ff7;--purple-l:#9b8ffa;--green:#4ade80;--teal:#2dd4bf;
+      --yellow:#fbbf24;--red:#ef4444;--white:#fff;--grey:#7878a0;--text:#d0d0e8}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh}
+
+    /* NAV */
+    nav{height:48px;background:var(--panel);border-bottom:1px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:10}
+    .nav-logo{font-size:1rem;font-weight:800;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:.5rem}
+    .nav-back{color:var(--grey);text-decoration:none;font-size:.85rem;font-weight:600;
+      display:flex;align-items:center;gap:.4rem;transition:color .2s}
+    .nav-back:hover{color:var(--purple-l)}
+
+    /* LAYOUT */
+    .page{max-width:680px;margin:0 auto;padding:2rem 1.5rem 4rem}
+    .page-title{font-size:1.8rem;font-weight:900;color:var(--white);margin-bottom:.3rem}
+    .page-sub{color:var(--grey);font-size:.9rem;margin-bottom:2.5rem}
+
+    /* SECTION */
+    .section{background:var(--panel);border:1px solid var(--border);border-radius:16px;margin-bottom:1.5rem;overflow:hidden}
+    .section-head{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border)}
+    .section-title{font-size:1rem;font-weight:700;color:var(--white);margin-bottom:.2rem}
+    .section-desc{font-size:.8rem;color:var(--grey)}
+    .section-body{padding:1.5rem}
+
+    /* STAT PILLS */
+    .stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:0}
+    .stat-pill{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;text-align:center}
+    .stat-pill .val{font-size:1.8rem;font-weight:900;color:var(--teal);line-height:1}
+    .stat-pill .lbl{font-size:.72rem;color:var(--grey);margin-top:.3rem}
+
+    /* FORM */
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    @media(max-width:500px){.form-grid{grid-template-columns:1fr}}
+    .fg{display:flex;flex-direction:column;gap:.35rem}
+    .fg.full{grid-column:1/-1}
+    label{font-size:.8rem;font-weight:600;color:var(--text)}
+    input[type=text],input[type=email],input[type=password],select,textarea{
+      background:var(--card);border:1px solid var(--border);border-radius:10px;
+      padding:.65rem .9rem;color:var(--white);font-size:.9rem;outline:none;
+      transition:border-color .2s;font-family:inherit;width:100%}
+    input:focus,select:focus,textarea:focus{border-color:var(--purple)}
+    input::placeholder,textarea::placeholder{color:var(--grey)}
+    select option{background:var(--card)}
+    textarea{resize:vertical;min-height:80px}
+
+    /* RANGE SLIDER */
+    .range-wrap{display:flex;flex-direction:column;gap:.5rem}
+    .range-labels{display:flex;justify-content:space-between;font-size:.75rem;color:var(--grey)}
+    input[type=range]{-webkit-appearance:none;width:100%;height:6px;
+      background:linear-gradient(90deg,var(--purple) var(--pct,50%),var(--card) var(--pct,50%));
+      border-radius:3px;outline:none}
+    input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;
+      border-radius:50%;background:var(--purple-l);cursor:pointer;border:2px solid var(--bg)}
+
+    /* BUTTONS */
+    .btn{padding:.7rem 1.5rem;border-radius:10px;font-weight:700;font-size:.9rem;
+      cursor:pointer;border:none;transition:all .2s;font-family:inherit}
+    .btn-primary{background:var(--purple);color:#fff}
+    .btn-primary:hover{background:var(--purple-l)}
+    .btn-primary:disabled{opacity:.6;cursor:not-allowed}
+    .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+    .btn-outline:hover{border-color:var(--purple);color:var(--purple-l)}
+    .btn-danger{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.3);color:var(--red)}
+    .btn-danger:hover{background:var(--red);color:#fff;border-color:var(--red)}
+    .btn-row{display:flex;justify-content:flex-end;margin-top:1.2rem}
+
+    /* ALERTS */
+    .alert{border-radius:8px;padding:.65rem 1rem;font-size:.84rem;margin-bottom:1rem;display:none}
+    .alert.show{display:block}
+    .alert-success{background:rgba(74,222,128,.1);border:1px solid rgba(74,222,128,.3);color:var(--green)}
+    .alert-error  {background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.3); color:var(--red)}
+
+    /* DANGER ZONE */
+    .danger-box{background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:12px;padding:1.2rem 1.5rem;
+      display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+    .danger-text .dt{font-weight:700;color:var(--white);font-size:.9rem;margin-bottom:.2rem}
+    .danger-text .ds{font-size:.78rem;color:var(--grey)}
+
+    /* MODAL */
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);
+      z-index:100;align-items:center;justify-content:center}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--panel);border:1px solid rgba(239,68,68,.3);border-radius:20px;padding:2rem;
+      max-width:400px;width:90%;position:relative;animation:mIn .2s ease}
+    @keyframes mIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none}}
+    .modal h3{font-size:1.2rem;font-weight:800;color:var(--white);margin-bottom:.4rem}
+    .modal p{color:var(--grey);font-size:.88rem;margin-bottom:1.2rem}
+    .modal-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;
+      color:var(--grey);font-size:1.4rem;cursor:pointer;line-height:1}
+    .modal-close:hover{color:var(--white)}
+
+    /* AVATAR display */
+    .avatar-display{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+    .avatar-circle{width:60px;height:60px;border-radius:50%;background:var(--purple);
+      display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:800;color:#fff;flex-shrink:0}
+    .avatar-name{font-size:1.1rem;font-weight:700;color:var(--white)}
+    .avatar-since{font-size:.78rem;color:var(--grey);margin-top:.2rem}
+  </style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="nav-logo">🎮 SquadUp</a>
+  <a href="app.html" class="nav-back">← Retour au dashboard</a>
+</nav>
+
+<div class="page">
+  <h1 class="page-title">Paramètres</h1>
+  <p class="page-sub">Gère ton profil, ta sécurité et tes préférences.</p>
+
+  <!-- STATS -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">📊 Mes stats</div>
+      <div class="section-desc">Ton activité sur SquadUp</div>
+    </div>
+    <div class="section-body">
+      <div class="avatar-display">
+        <div class="avatar-circle" id="av-circle">?</div>
+        <div>
+          <div class="avatar-name" id="av-name">Chargement…</div>
+          <div class="avatar-since" id="av-since"></div>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-pill"><div class="val" id="st-rel">–</div><div class="lbl">Score fiabilité</div></div>
+        <div class="stat-pill"><div class="val" id="st-sq">–</div><div class="lbl">Squads joués</div></div>
+        <div class="stat-pill"><div class="val" id="st-game" style="font-size:1rem;padding-top:.4rem">–</div><div class="lbl">Jeu principal</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFIL GAMING -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">🎮 Profil gaming</div>
+      <div class="section-desc">Ces infos sont utilisées pour le matching</div>
+    </div>
+    <div class="section-body">
+      <div id="alert-profile" class="alert"></div>
+      <div class="form-grid">
+        <div class="fg">
+          <label>Jeu principal</label>
+          <select id="p-game">
+            <option>Valorant</option><option>CS2</option>
+            <option>League of Legends</option><option>Apex Legends</option>
+            <option>Overwatch 2</option><option>Rocket League</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Rang</label>
+          <select id="p-rank">
+            <option>Iron</option><option>Bronze 1</option><option>Bronze 2</option><option>Bronze 3</option>
+            <option>Silver 1</option><option>Silver 2</option><option>Silver 3</option>
+            <option>Gold 1</option><option>Gold 2</option><option>Gold 3</option>
+            <option>Gold Nova 3</option>
+            <option>Platinum 1</option><option>Platinum 2</option><option>Platinum 3</option>
+            <option>Diamond 1</option><option>Diamond 2</option><option>Diamond 3</option>
+            <option>Ascendant 1</option><option>Ascendant 2</option><option>Ascendant 3</option>
+            <option>Immortal 1</option><option>Immortal 2</option><option>Immortal 3</option>
+            <option>Master</option><option>Grandmaster</option><option>Challenger</option><option>Radiant</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Disponibilités</label>
+          <select id="p-dispo">
+            <option>Soir</option><option>Soir · week-end</option>
+            <option>Week-end</option><option>Tous les soirs</option>
+            <option>Soir 21h+</option><option>Nuit</option><option>Variable</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Ville</label>
+          <input type="text" id="p-city" placeholder="Paris…" maxlength="100"/>
+        </div>
+        <div class="fg full">
+          <label>Style de jeu <span id="style-val" style="color:var(--purple-l);margin-left:.5rem">50 — Équilibré</span></label>
+          <div class="range-wrap">
+            <input type="range" id="p-style" min="0" max="100" value="50" oninput="updateStyle(this.value)"/>
+            <div class="range-labels"><span>Stratège</span><span>Agressif</span></div>
+          </div>
+        </div>
+        <div class="fg full">
+          <label>Bio</label>
+          <textarea id="p-bio" placeholder="Quelques mots sur toi, ta façon de jouer…" maxlength="500"></textarea>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveProfile()">Sauvegarder le profil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPTE -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title">🔒 Changer le mot de passe</div>
+      <div class="section-desc">Utilise un mot de passe fort et unique</div>
+    </div>
+    <div class="section-body">
+      <div id="alert-pwd" class="alert"></div>
+      <div class="form-grid">
+        <div class="fg full">
+          <label>Mot de passe actuel</label>
+          <input type="password" id="pwd-cur" placeholder="••••••••"/>
+        </div>
+        <div class="fg">
+          <label>Nouveau mot de passe</label>
+          <input type="password" id="pwd-new" placeholder="••••••••" minlength="6"/>
+        </div>
+        <div class="fg">
+          <label>Confirmer</label>
+          <input type="password" id="pwd-confirm" placeholder="••••••••"/>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="changePassword()">Changer le mot de passe</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DANGER ZONE -->
+  <div class="section">
+    <div class="section-head">
+      <div class="section-title" style="color:var(--red)">⚠️ Zone de danger</div>
+      <div class="section-desc">Ces actions sont irréversibles</div>
+    </div>
+    <div class="section-body">
+      <div class="danger-box">
+        <div class="danger-text">
+          <div class="dt">Supprimer mon compte</div>
+          <div class="ds">Toutes tes données, squads et invitations seront supprimées définitivement.</div>
+        </div>
+        <button class="btn btn-danger" onclick="openDeleteModal()">Supprimer le compte</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL DELETE -->
+<div class="modal-overlay" id="modal-delete" onclick="closeDelete(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="document.getElementById('modal-delete').classList.remove('open')">×</button>
+    <h3>⚠️ Supprimer le compte</h3>
+    <p>Cette action est <strong style="color:var(--red)">irréversible</strong>. Entre ton mot de passe pour confirmer.</p>
+    <div id="alert-delete" class="alert"></div>
+    <div class="fg" style="margin-bottom:1rem">
+      <label>Mot de passe</label>
+      <input type="password" id="del-pwd" placeholder="••••••••"/>
+    </div>
+    <button class="btn btn-danger" style="width:100%" onclick="deleteAccount()">Oui, supprimer définitivement</button>
+  </div>
+</div>
+
+<script>
+  const token = localStorage.getItem('squadup_token');
+  if (!token) location.href = 'login.html';
+
+  function h() { return { 'Content-Type':'application/json', 'Authorization':'Bearer '+token }; }
+
+  function initials(name) {
+    const p = name.split(/[\s_]/);
+    return p.length > 1 ? p[0][0]+p[1][0] : name.slice(0,2);
+  }
+
+  function timeAgo(iso) {
+    const y = new Date(iso).getFullYear();
+    return `Membre depuis ${y}`;
+  }
+
+  function updateStyle(v) {
+    const n = Number(v);
+    const lbl = n < 25 ? 'Très stratège' : n < 45 ? 'Stratège' : n < 55 ? 'Équilibré' : n < 75 ? 'Agressif' : 'Très agressif';
+    document.getElementById('style-val').textContent = `${n} — ${lbl}`;
+    document.getElementById('p-style').style.setProperty('--pct', n + '%');
+  }
+
+  function showAlert(id, msg, type) {
+    const el = document.getElementById(id);
+    el.textContent = msg;
+    el.className = `alert show alert-${type}`;
+    setTimeout(() => el.className = 'alert', 4000);
+  }
+
+  async function loadMe() {
+    try {
+      const res  = await fetch('/api/me', { headers: h() });
+      if (!res.ok) return location.href = 'login.html';
+      const u    = await res.json();
+
+      document.getElementById('av-circle').textContent   = initials(u.username);
+      document.getElementById('av-name').textContent     = u.username;
+      document.getElementById('av-since').textContent    = timeAgo(u.created_at);
+      document.getElementById('st-rel').textContent      = u.reliability || 70;
+      document.getElementById('st-sq').textContent       = u.squads_played || 0;
+      document.getElementById('st-game').textContent     = u.game || 'Valorant';
+      document.getElementById('p-game').value            = u.game || 'Valorant';
+      document.getElementById('p-rank').value            = u.rank || 'Gold 1';
+      document.getElementById('p-dispo').value           = u.availability || 'Soir';
+      document.getElementById('p-city').value            = u.city || '';
+      document.getElementById('p-bio').value             = u.bio || '';
+      document.getElementById('p-style').value           = u.style || 50;
+      updateStyle(u.style || 50);
+    } catch { location.href = 'login.html'; }
+  }
+
+  async function saveProfile() {
+    const body = {
+      game:         document.getElementById('p-game').value,
+      rank:         document.getElementById('p-rank').value,
+      availability: document.getElementById('p-dispo').value,
+      city:         document.getElementById('p-city').value.trim(),
+      bio:          document.getElementById('p-bio').value.trim(),
+      style:        Number(document.getElementById('p-style').value)
+    };
+    try {
+      const res = await fetch('/api/me', { method:'PUT', headers: h(), body: JSON.stringify(body) });
+      const d   = await res.json();
+      if (!res.ok) return showAlert('alert-profile', d.error, 'error');
+      showAlert('alert-profile', '✅ Profil mis à jour avec succès !', 'success');
+      localStorage.setItem('squadup_user', JSON.stringify({ ...(JSON.parse(localStorage.getItem('squadup_user')||'{}')), ...body }));
+    } catch { showAlert('alert-profile', 'Erreur réseau.', 'error'); }
+  }
+
+  async function changePassword() {
+    const cur = document.getElementById('pwd-cur').value;
+    const nw  = document.getElementById('pwd-new').value;
+    const cf  = document.getElementById('pwd-confirm').value;
+    if (!cur || !nw || !cf) return showAlert('alert-pwd', 'Remplis tous les champs.', 'error');
+    if (nw !== cf) return showAlert('alert-pwd', 'Les mots de passe ne correspondent pas.', 'error');
+    if (nw.length < 6) return showAlert('alert-pwd', 'Mot de passe trop court (6 caractères min).', 'error');
+    try {
+      const res = await fetch('/api/me/change-password', { method:'POST', headers: h(), body: JSON.stringify({ currentPassword:cur, newPassword:nw }) });
+      const d   = await res.json();
+      if (!res.ok) return showAlert('alert-pwd', d.error, 'error');
+      showAlert('alert-pwd', '✅ Mot de passe modifié avec succès !', 'success');
+      document.getElementById('pwd-cur').value = '';
+      document.getElementById('pwd-new').value = '';
+      document.getElementById('pwd-confirm').value = '';
+    } catch { showAlert('alert-pwd', 'Erreur réseau.', 'error'); }
+  }
+
+  function openDeleteModal() { document.getElementById('modal-delete').classList.add('open'); }
+
+  function closeDelete(e) {
+    if (e.target === document.getElementById('modal-delete'))
+      document.getElementById('modal-delete').classList.remove('open');
+  }
+
+  async function deleteAccount() {
+    const pwd = document.getElementById('del-pwd').value;
+    if (!pwd) return showAlert('alert-delete', 'Entre ton mot de passe.', 'error');
+    try {
+      const res = await fetch('/api/me', { method:'DELETE', headers: h(), body: JSON.stringify({ password: pwd }) });
+      const d   = await res.json();
+      if (!res.ok) return showAlert('alert-delete', d.error, 'error');
+      localStorage.clear();
+      alert('Ton compte a été supprimé. À bientôt !');
+      location.href = 'index.html';
+    } catch { showAlert('alert-delete', 'Erreur réseau.', 'error'); }
+  }
+
+  loadMe();
+</script>
+</body>
+</html>

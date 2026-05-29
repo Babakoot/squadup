@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//c/Users/Admin/AppData/Roaming/Claude/local-agent-mode-sessions/skills-plugin/975a9ba9-1e39-4c1a-86d7-f8ffa6cde47f/50bc8cee-7231-4821-85e4-9326bddd5b4a/skills/pdf/**)",
+      "Bash(python -c ' *)",
+      "Bash(python3 -c ' *)",
+      "Bash(py -c ' *)",
+      "PowerShell(Get-Command python, python3, py -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-Command npx -ErrorAction SilentlyContinue; \\(Get-Command npx\\).Source 2>$null)",
+      "Bash(mkdir -p \"/c/Users/Admin/Documents/Projet ai/NEW/.claude\")",
+      "mcp__Claude_Preview__preview_start",
+      "mcp__Claude_in_Chrome__list_connected_browsers",
+      "Bash(\"/c/Program Files/nodejs/npm.cmd\" install)",
+      "Bash(\"/c/Program Files/nodejs/node.exe\" server.js)",
+      "Bash(curl -s http://localhost:3001/api/login -X POST -H \"Content-Type: application/json\" -d '{\"email\":\"axel@demo.com\",\"password\":\"demo123\"}')",
+      "Bash(taskkill //F //IM node.exe)",
+      "Bash(\"/c/Program Files/nodejs/node.exe\" server/server.js)",
+      "Bash(curl -s http://localhost:3001/health)",
+      "Bash(curl -s -X POST http://localhost:3001/api/login -H \"Content-Type: application/json\" -d '{\"email\":\"axel@demo.com\",\"password\":\"demo123\"}')"
+    ]
+  }
+}

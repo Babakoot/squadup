@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>SquadUp — Page introuvable</title>
+  <style>
+    :root{--bg:#0d0d1a;--purple:#7c6ff7;--purple-l:#9b8ffa;--teal:#2dd4bf;--grey:#7878a0;--text:#d0d0e8;--white:#fff}
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;
+      min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      text-align:center;padding:2rem;overflow:hidden}
+    .glow{position:fixed;border-radius:50%;filter:blur(120px);opacity:.2;pointer-events:none}
+    .g1{width:500px;height:500px;background:var(--purple);top:-200px;right:-100px}
+    .g2{width:300px;height:300px;background:var(--teal);bottom:-100px;left:-80px}
+    .content{position:relative;z-index:1;max-width:480px}
+    .logo{display:inline-flex;align-items:center;gap:.5rem;font-size:1rem;font-weight:800;
+      color:var(--white);text-decoration:none;margin-bottom:3rem}
+    .code{font-size:7rem;font-weight:900;color:var(--purple);line-height:1;letter-spacing:-.04em;
+      text-shadow:0 0 80px rgba(124,111,247,.5)}
+    h1{font-size:1.8rem;font-weight:800;color:var(--white);margin:.5rem 0}
+    p{color:var(--grey);font-size:1rem;margin-bottom:2.5rem;line-height:1.6}
+    .btns{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+    .btn{padding:.8rem 1.8rem;border-radius:10px;font-weight:700;font-size:.95rem;
+      text-decoration:none;transition:all .2s;display:inline-block}
+    .btn-primary{background:var(--purple);color:#fff}
+    .btn-primary:hover{background:var(--purple-l);transform:translateY(-2px)}
+    .btn-ghost{border:1px solid #2a2a48;color:var(--text)}
+    .btn-ghost:hover{border-color:var(--purple);color:var(--purple-l)}
+    .hint{margin-top:3rem;font-size:.8rem;color:#3a3a60}
+  </style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+  <div class="content">
+    <a href="index.html" class="logo">🎮 SquadUp</a>
+    <div class="code">404</div>
+    <h1>Page introuvable</h1>
+    <p>Ce squad n'existe pas (encore).<br>Retourne au dashboard pour trouver tes coéquipiers.</p>
+    <div class="btns">
+      <a href="app.html"   class="btn btn-primary">Dashboard →</a>
+      <a href="index.html" class="btn btn-ghost">Accueil</a>
+    </div>
+    <p class="hint">SquadUp © 2025 · contact@squadup.gg</p>
+  </div>
+</body>
+</html>

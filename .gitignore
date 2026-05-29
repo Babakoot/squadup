@@ -3,5 +3,6 @@ server/node_modules/
 server/data.json
 .env
 *.log
+dist/
 .DS_Store
 Thumbs.db
